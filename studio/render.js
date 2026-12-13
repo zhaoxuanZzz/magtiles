@@ -4,14 +4,19 @@ const flightTime=.85, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=t=>t*t*(
 function timeline(m){
  let t=0;const every=m.tiles.length>170?.15:.245;
  m.chapters=m.steps.map((label,i)=>{
-  const start=t,pieces=m.tiles.filter(p=>p.step===i+1);
+  const start=t,pieces=m.tiles.filter(p=>p.step===i+1),action=m.actions?.[i+1];
+  if(action?.type==='join'){
+   const landed=start+3.85;
+   t=landed+(i===m.steps.length-1?1.65:1);
+   return {start,landed,end:t,pieces,...action}
+  }
   pieces.forEach((piece,j)=>{
-   piece.at=start+j*every;piece.serial=m.tiles.indexOf(piece);
+   piece.at=start+(action?(action.group.start===i+1?.62:0)+j*.39:j*every);piece.serial=m.tiles.indexOf(piece);
    piece.center=piece.v[0].map((_,k)=>piece.v.reduce((sum,v)=>sum+v[k],0)/piece.v.length)
   });
   const landed=pieces.at(-1).at+flightTime;
   t=landed+(i===m.steps.length-1?1.2:.65);
-  return {start,landed,end:t,pieces}
+  return {start,landed,end:t,pieces,...action}
  });
  m.duration=t;
  m.bounds=[0,1,2].map(i=>Math.max(...m.tiles.flatMap(t=>t.v.map(p=>Math.abs(p[i])))));
@@ -182,7 +187,18 @@ function sizeCanvas(el,small=false){
  if(el.width!==W||el.height!==H){el.width=W;el.height=H}
  const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);return {w,h,d,c}
 }
-function camera(m,w,h,yaw,pitch,zoom,pan,thumb,explode=0,step,time){
+// Derive pose from the playhead so pause, scrubbing and reverse stepping
+// use the exact same rigid transforms as a continuous build.
+function assemblyFrame(m,step,time){
+ const ch=m.chapters[step-1];
+ if(!ch?.group)return null;
+ const g=ch.group,joining=ch.type==='join';
+ const u=!joining?0:time==null?1:clamp((time-ch.start-.3)/(ch.landed-ch.start-.3));
+ const open=time==null?(joining?0:1):ease(clamp((time-m.chapters[g.start-1].start)/.62))*
+  (1-ease(clamp((time-m.chapters[g.join-1].landed)/.78)));
+ return {g,u,pose:groupPose(g,u),open,joining,landed:ch.landed}
+}
+function camera(m,w,h,yaw,pitch,zoom,pan,thumb,explode=0,step,time,work){
  const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),s=Math.sin(pitch);
  const proj=([x,y,z])=>[x*a-z*b,(x*b+z*a)*s-y*c,y*s+(x*b+z*a)*c];
  const pts=m.tiles.flatMap(t=>t.v.map(proj));
@@ -210,9 +226,21 @@ function camera(m,w,h,yaw,pitch,zoom,pan,thumb,explode=0,step,time){
  const roomY=thumb?h*.89:mobile?h*.51:compact?h*(step?.47:.54):step?h*.60:h*.69;
  const single=m.run&&m.tiles.every(t=>t.car);
  const roomX=thumb?w*.91:mobile?w*.91:single?w*.68:wide?w*.71:w*.77;
- const scale=zoom*Math.min(roomX/Math.max(right-left,m.bounds[1]*.87,.5),roomY/Math.max(bottom-ceiling,(bottom-top)*.73,m.bounds[0]*.8,.8))/(1+explode*.70);
+ let scale=zoom*Math.min(roomX/Math.max(right-left,m.bounds[1]*.87,.5),roomY/Math.max(bottom-ceiling,(bottom-top)*.73,m.bounds[0]*.8,.8))/(1+explode*.70);
  const cy=thumb?h*.51:mobile?h*(step?.503:.526):step?h*(compact?.419:.447):compact?h*.484:h*.486;
- const ox=w*(single&&!mobile&&!thumb?.555:.5)+pan[0]-(right+left)*scale/2,oy=cy+pan[1]-(bottom+ceiling)*scale/2;
+ let ox=w*(single&&!mobile&&!thumb?.555:.5)+pan[0]-(right+left)*scale/2,oy=cy+pan[1]-(bottom+ceiling)*scale/2;
+ if(work?.open){
+  const {g,pose,open}=work;
+  const frame=m.tiles.filter(t=>t.step<g.join).flatMap(t=>t.v.map(v=>proj(t.step<g.start?v:pose(v))));
+  const xs=frame.map(p=>p[0]),ys=frame.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const inScale=zoom*Math.min((mobile?.86:compact?.57:.64)*w/Math.max(x1-x0,1.9),
+     (mobile?.395:compact?.44:.53)*h/Math.max(y1-y0,2.4));
+  const centerX=w*(mobile?.5:.532),centerY=h*(mobile?.515:compact?.425:.455);
+  ox+=open*(centerX+pan[0]-inScale*(x1+x0)/2-ox);
+  oy+=open*(centerY+pan[1]-inScale*(y1+y0)/2-oy);
+  scale+=open*(inScale-scale)
+ }
  const ground=oy+m.bounds[1]*c*scale;
  return {a,b,c,s,proj,scale,ox,oy,ground,top,bottom,left,right}
 }
@@ -256,9 +284,23 @@ function platform(c,w,h,cam,m,zoom){
 function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explode=0,thumb=false,travel=0){
  const env=sizeCanvas(el,thumb);if(!env)return;
  const {w,h,c,d}=env;
- const cam=camera(m,w,h,yaw,pitch,zoom,pan,thumb,explode,step,time);
+ const work=step?assemblyFrame(m,step,time):null;
+ const cam=camera(m,w,h,yaw,pitch,zoom,pan,thumb,explode,step,time,work);
  const {scale,ox,oy,proj}=cam;
  if(!thumb)platform(c,w,h,cam,m,zoom);
+ if(work?.open&&cam.s>.04){
+  const {g,open,u}=work;
+  const r=Math.max(g.width,g.depth,1)*.76+.26,base=proj([g.pivot[0]+g.side,g.ground,g.pivot[2]]);
+  c.save();c.globalAlpha=open*(1-u);c.translate(ox+base[0]*scale,oy+base[1]*scale);
+  c.scale(scale,scale*cam.s);
+  c.beginPath();c.arc(0,0,r,0,TAU);
+  c.fillStyle='#0d2c50ee';c.fill();
+  c.strokeStyle='#77f7e7';c.lineWidth=2/scale;c.stroke();
+  c.beginPath();c.arc(0,0,r*.91,0,TAU);c.setLineDash([.1,.09]);
+  c.strokeStyle='#82fcff77';c.stroke();
+  glow(c,0,0,r,r,'#1b8bba',.65);
+  c.restore()
+ }
  const faces=[],sparks=[];
  const live=time!=null;
  if(live&&time<1.5){
@@ -271,14 +313,20 @@ function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explod
   if(step&&t.step>step)break;
   const age=live?time-t.at:3;if(age<0)break;
   const flying=age<flightTime;
-  const pos=flying?fly(t,age/flightTime,m.flat):t.v;
+  const member=work&&t.step>=work.g.start;
+  let pos=member?t.v.map(work.pose):t.v;
+  let motion=t;
+  if(flying){
+   if(member)motion={...t,v:pos,center:work.pose(t.center)};
+   pos=fly(motion,age/flightTime,m.flat)
+  }
   const offs=explode?proj(t.center.map(v=>v*.85*explode)):[0,0,0];
   if(t.car&&travel){
    offs[0]+=cam.a*travel;offs[1]+=cam.b*cam.s*travel;offs[2]+=cam.b*cam.c*travel
   }
   const p=pos.map(v=>{const s=proj(v);return [s[0]+offs[0],s[1]+offs[1],s[2]+offs[2]]});
   const center=p.reduce((sum,v)=>sum.map((x,i)=>x+v[i]/p.length),[0,0,0]);
-  faces.push({t,p,center,flying,age})
+  faces.push({t,p,center,flying,age,motion,member})
  }
  faces.sort((a,b)=>a.center[2]-b.center[2]);
  c.save();c.translate(ox,oy);c.scale(scale,scale);
@@ -292,10 +340,11 @@ function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explod
    glow(c,center[0],center[1],1.09,.33,'hsla('+colors[t.col]+',100%,60%,.45)')
   }
  }
- for(const {t,p,center,flying,age} of faces){
+ for(const {t,p,center,flying,age,motion,member} of faces){
   const o=p[0],u=p[1],v=p.at(-1);
   const area=(u[0]-o[0])*(v[1]-o[1])-(v[0]-o[0])*(u[1]-o[1]);
-  const muted=focus!==-1&&(focus!==t.shape||step&&step!==t.step),old=step&&!live&&t.step<step;
+  const muted=focus!==-1&&(focus!==t.shape||step&&step!==t.step);
+  const old=work?.joining?!member&&(!live||work.u<1):step&&!live&&t.step<step;
   c.globalAlpha=muted?.105:old&&focus===-1?.43:1;
   const side=t.v.every(v=>Math.abs(v[0]-t.v[0][0])<.0001);
   const light=side?-11:t.v.every(v=>v[1]===t.v[0][1])?6:0;
@@ -303,7 +352,7 @@ function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explod
    const u=age/flightTime;
    c.globalAlpha*=Math.min(1,age*6);
    const co='hsla('+colors[t.col]+',100%,72%,.65)';
-   const last=proj(fly(t,Math.max(0,u-.22),m.flat).reduce((a,p)=>a.map((v,i)=>v+p[i]/t.v.length),[0,0,0]));
+   const last=proj(fly(motion,Math.max(0,u-.22),m.flat).reduce((a,p)=>a.map((v,i)=>v+p[i]/t.v.length),[0,0,0]));
    c.save();c.globalCompositeOperation='lighter';
    const trail=gradient(c.createLinearGradient(center[0],center[1],last[0],last[1]),[co,'transparent']);
    line(c,center,last,trail,.12);glow(c,center[0],center[1],1,1,co,.54);
@@ -332,6 +381,15 @@ function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explod
     src=tx.small
    }
    c.drawImage(src,tx.x0,tx.y0,tx.sw,tx.sh);c.restore()
+  }
+  if(work?.joining&&member&&live){
+   const elapsed=time-work.landed;
+   if(elapsed<.58&&t.shape<FRAME){
+    c.save();path(c,p);c.lineWidth=.022;
+    c.strokeStyle=elapsed<0?'#aafffbc9':'rgba(255,255,255,'+clamp(1-elapsed/.58)+')';
+    c.stroke();c.restore()
+   }
+   if(elapsed>=0&&elapsed<.44)sparks.push({p,center,q:elapsed/.44,t});
   }
   if(age<flightTime+.44&&age>=flightTime){
    const q=(age-flightTime)/.44;

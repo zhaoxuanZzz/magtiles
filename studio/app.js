@@ -55,10 +55,10 @@ materialStyle=Number(storage.get('finish',0));
 const oldStock=storage.get('inventory',[]);
 const knownStock=()=>stock.some(n=>n!=null);
 let likes=new Set(storage.get('likes',[])),stock=storage.get('shape-stock',shapes.map((_,i)=>oldStock[i]||null));
-const order=[...models.slice(40),...models.slice(36,40),...models.slice(28,36),...models.slice(20,28),...models.slice(0,20)];
+const order=[models[40],models[45],models[59],...models.slice(60),...models.slice(46,59),...models.slice(41,45),...models.slice(36,40),...models.slice(28,36),...models.slice(20,28),...models.slice(0,20)];
 let theme=0,level=0,favs=false,index=0,current,step=0,focusShape=-1,stepFocus=-1;
 let yaw,pitch,zoom,pan,expansion=0,target=0,turning=false,playing=false,playhead=null,speed=1,request=0,last=0,follow=false;
-let driving=false,rideTime=0;
+let driving=false,rideTime=0,stopAt=null;
 const amount=m=>m.tiles.length+(m.counts[CART]?' 件':' 片');
 function drive(on,reset=false){
  driving=on;if(reset)rideTime=0;
@@ -67,16 +67,17 @@ function drive(on,reset=false){
 }
 $('#drive').onclick=()=>{if(!driving){explode(false);expansion=0;clearFocus()}drive(!driving)};
 const canvas=$('#space'),library=$('#library'),motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function shotView(){
+ if(playhead==null||!follow||!motionOK||current.flat)return [yaw,pitch,zoom];
+ const t=playhead/current.duration;
+ // Ease into a front three-quarter view to keep the two work areas apart.
+ const open=assemblyFrame(current,step,playhead)?.open||0;
+ const dir=yaw+Math.sin(t*TAU*1.5)*.62;
+ const tilt=pitch+(1-t)*.36;
+ return [dir*(1-open)+.34*open,tilt*(1-open)+.38*open,zoom*(1+.08*Math.sin(t*Math.PI)*(1-open))]
+}
 function draw(){
- let dir=yaw,tilt=pitch,size=zoom,move=pan;
- if(playhead!=null&&follow&&motionOK){
-  const t=playhead/current.duration;
-  if(!current.flat){
-   dir+=Math.sin(t*TAU*1.5)*.62;
-   tilt+=(1-t)*.36;
-   size*=1+.08*Math.sin(t*Math.PI);
-  }
- }
+ const [dir,tilt,size]=shotView(),move=pan;
  render(canvas,current,dir,tilt,size,move,playhead,step,step?stepFocus:focusShape,expansion,false,(current.run||0)*Math.sin(rideTime))
 }
 function queue(){if(!request)request=requestAnimationFrame(frame)}
@@ -84,7 +85,10 @@ function frame(now){
  request=0;
  let dt=last?clamp((now-last)/1000,0,.12):0;last=now;
  if(playing){
-  playhead=Math.min(current.duration,playhead+dt*speed);
+  playhead=Math.min(stopAt??current.duration,playhead+dt*speed);
+  if(stopAt!=null&&playhead>=stopAt){
+   stopAt=null;playing=false;playhead=null;stepInfo();draw();last=0;return
+  }
   const chapter=chapterAt(current,playhead);
   if(chapter!==step){step=chapter;stepInfo()}
   clock();
@@ -114,6 +118,8 @@ function selectModel(n){
  index=(n+order.length)%order.length;current=order[index];endBuild();expansion=0;resetView();
  $('#featureName').textContent=current.name;
  $('#drive').hidden=!current.run;
+ $('#learn').hidden=!current.groups&&index!==0;
+ $('#learn').innerHTML=icon('layers',17)+(current.groups?'看整组安装':'热气球拼装');
  $('#heroGrade').innerHTML=(current.level===5?icon('crown',18):icon('star',16))+levels[current.level]+'级<span></span>'+themes[current.theme];
  $('#stats').innerHTML='<b>'+current.tiles.length+'</b> '+(current.counts[CART]?'件':'片')+'<i></i><b>'+current.steps.length+'</b> 步<i></i><b>'+current.shapeCount+'</b> '+(current.counts[CART]?'种用料':'种片型');
  $('#serial').innerHTML='<b>'+String(index+1).padStart(2,'0')+'</b> / '+order.length;
@@ -123,6 +129,10 @@ function selectModel(n){
  queue()
 }
 $('#home').onclick=()=>selectModel(0);
+$('#learn').onclick=()=>{
+ if(!current.groups){selectModel(order.indexOf(models[45]));return}
+ resetView();expansion=0;toStep((current.showcase||current.groups[0]).join,true)
+};
 $('#prev').onclick=()=>selectModel(index-1);
 $('#next').onclick=()=>selectModel(index+1);
 $('#orbit').onclick=()=>orbit(!turning);
@@ -160,7 +170,10 @@ $$('#themes button').forEach((b,i)=>b.onclick=()=>{theme=i;gallery()});
 $('#level').onchange=e=>{level=+e.target.value;gallery()};
 $('#shapeChoice').innerHTML='<option value="-1">全部片型</option>'+shapes.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');
 $('#search').oninput=$('#only').onchange=$('#shapeChoice').onchange=()=>gallery();
+const groupFilter=$('#groupOnly');
+groupFilter.onclick=()=>{groupFilter.setAttribute('aria-pressed',groupFilter.getAttribute('aria-pressed')!=='true');gallery()};
 function browse(liked=false,only=false){
+ groupFilter.setAttribute('aria-pressed','false');
  theme=level=0;$('#shapeChoice').value=-1;favs=liked;$('#search').value='';$('#only').checked=only;$('#level').value=0;
  $('#title').textContent=liked?'我的收藏':'模型库';
  if(!library.open)show(library);gallery()
@@ -174,13 +187,13 @@ const thumbnails=new IntersectionObserver(entries=>{
 });
 function gallery(){
  const phrase=$('#search').value.trim().replace(/大方块|大方片|大正方片/g,'大正方形').replace(/半宽长方片|半宽片|小长方片/g,'小长方形');
- const shown=order.filter(m=>(+$("#shapeChoice").value<0||m.counts[+$("#shapeChoice").value]>0)&&(!favs||likes.has(m.id))&&(!theme||m.theme===theme)&&(!level||m.level===level)&&(!$('#only').checked||m.counts.every((n,i)=>stock[i]==null||stock[i]>=n))&&[m.name,themes[m.theme],...shapes.filter((t,i)=>m.counts[i])].some(t=>t.includes(phrase)));
+ const shown=order.filter(m=>(groupFilter.getAttribute("aria-pressed")!=="true"||m.groups)&&(+$("#shapeChoice").value<0||m.counts[+$("#shapeChoice").value]>0)&&(!favs||likes.has(m.id))&&(!theme||m.theme===theme)&&(!level||m.level===level)&&(!$('#only').checked||m.counts.every((n,i)=>stock[i]==null||stock[i]>=n))&&[m.name,themes[m.theme],...shapes.filter((t,i)=>m.counts[i])].some(t=>t.includes(phrase)));
  $('#resultCount').textContent=shown.length+' 个模型';
  $('#levelLabel').textContent=levels[level];
  $('#stockFilter').hidden=!knownStock();
  $$('#themes button').forEach((el,i)=>el.setAttribute('aria-pressed',theme===i));
  thumbnails.disconnect();
- $('#cards').innerHTML=shown.map(m=>'<article><button class="cardMain" data-id="'+m.id+'"><canvas aria-hidden="true" data-id="'+m.id+'" class="thumbnail"></canvas>'+grade(m.level)+'<strong>'+m.name+'</strong><small>'+amount(m)+' · '+m.steps.length+' 步 · '+m.shapeCount+' 种</small></button><button class="save" id="save'+m.id+'">'+icon('heart',18)+'</button></article>').join('');
+ $('#cards').innerHTML=shown.map(m=>'<article><button class="cardMain" data-id="'+m.id+'"><canvas aria-hidden="true" data-id="'+m.id+'" class="thumbnail"></canvas>'+grade(m.level)+'<strong>'+m.name+(m.groups?'<em class="groupTag">整组</em>':'')+'</strong><small>'+amount(m)+' · '+m.steps.length+' 步 · '+m.shapeCount+' 种</small></button><button class="save" id="save'+m.id+'">'+icon('heart',18)+'</button></article>').join('');
  $('#empty').hidden=shown.length>0;
  $('#empty h3').textContent=favs&&!likes.size?'点一下爱心，收藏想搭的模型':'没有符合条件的模型';
  $$('.cardMain').forEach(el=>{
@@ -249,11 +262,16 @@ function playLabel(){
  $('#play').setAttribute('aria-label',playing?'暂停':end?'重播':'播放');
 }
 function pause(){playing=false;if(current)playLabel()}
-function stepParts(pieces){
+function stepParts(ch){
+ const {pieces,group,type}=ch;
  const totals=counts(pieces),types=totals.filter(Boolean).length;
  const bar=$('#needed');
  bar.classList.toggle('crowded',types>=3);bar.classList.toggle('many',types>4);
- bar.innerHTML='<small>本步新增</small>'+totals.map((n,i)=>{
+ if(type==='join'){
+  bar.innerHTML='<small class="joining">整组安装</small><b>'+group.name+' · '+group.tiles.length+' 片</b><button id="rejoin">'+icon('reset',14)+'重播安装</button>';
+  return
+ }
+ bar.innerHTML='<small>'+(group?'单独拼 · '+group.name:'本步新增')+'</small>'+totals.map((n,i)=>{
   if(!n)return '';
   const label=shapes[i]+' × '+n;
   return '<button data-shape="'+i+'" aria-label="查看本步的'+label+'" title="'+label+'" aria-pressed="false">'+parts(i)+'<span>'+shapes[i]+'</span><b>×'+n+'</b></button>'
@@ -261,6 +279,7 @@ function stepParts(pieces){
 }
 $('#needed').onclick=e=>{
  const btn=e.target.closest('button');if(!btn)return;
+ if(btn.id==='rejoin'){toStep(step,true);return}
  const i=+btn.dataset.shape;
  detach();pause();playhead=null;clock();
  stepFocus=stepFocus===i?-1:i;
@@ -274,18 +293,23 @@ function stepInfo(){
  $('#back').disabled=step===1;$('#forward').disabled=step===current.steps.length;
  $('#task').textContent=current.steps[step-1];
  $('#stepLabel').textContent='第 '+step+' / '+current.steps.length+' 步';
- stepParts(current.chapters[step-1].pieces);
+ stepParts(current.chapters[step-1]);
  $('#seek').max=current.duration;clock();playLabel()
 }
 function endBuild(){
- pause();step=0;playhead=null;follow=false;stepInfo();queue()
+ stopAt=null;pause();step=0;playhead=null;follow=false;stepInfo();queue()
 }
-function toStep(n){
- pause();playhead=null;step=clamp(n,1,current.steps.length);follow=false;stepInfo();queue()
+function toStep(n,replay=false){
+ detach();pause();playhead=null;stopAt=null;step=clamp(n,1,current.steps.length);follow=false;
+ const ch=current.chapters[step-1];
+ if(ch.type==='join'&&(replay||motionOK)){
+  playhead=ch.start;stopAt=ch.landed+.82;playing=true
+ }
+ stepInfo();queue()
 }
 function playMovie(){
  if(playing){pause();return}
- if(playhead===null)playhead=current.chapters[step-1].start;
+ if(playhead===null){stopAt=null;playhead=current.chapters[step-1].start;}
  if(playhead>=current.duration)playhead=0;
  step=chapterAt(current,playhead);playing=true;stepInfo();queue()
 }
@@ -298,18 +322,15 @@ $('#auto').onclick=()=>begin(true);$('#manual').onclick=()=>begin(false);
 $('#play').onclick=playMovie;$('#back').onclick=()=>toStep(step-1);$('#forward').onclick=()=>toStep(step+1);
 $('#finish').onclick=()=>{endBuild();resetView()};
 $('#speed').onclick=()=>{speed=speed===1?1.5:speed===1.5?2:speed===2?.5:1;$('#speed').textContent=speed+'×'};
-$('#seek').oninput=e=>{pause();playhead=+e.target.value;step=chapterAt(current,playhead);stepInfo();queue()};
+$('#seek').oninput=e=>{stopAt=null;pause();playhead=+e.target.value;step=chapterAt(current,playhead);stepInfo();queue()};
 $('#steps').onclick=()=>{
- $('#chapters').innerHTML=current.steps.map((s,i)=>'<button aria-pressed="'+(i+1===step)+'">'+(i+1)+' · '+s+'</button>').join('');
+ $('#chapters').innerHTML=current.steps.map((s,i)=>'<button class="'+(current.actions?.[i+1]?.type||'')+'" aria-pressed="'+(i+1===step)+'">'+(i+1)+' · '+(current.actions?.[i+1]?.type==='join'?'整组安装 · ':'')+s+'</button>').join('');
  $$('#chapters button').forEach((b,i)=>b.onclick=()=>{$('#chapterList').close();toStep(i+1)});
  show($('#chapterList'));$('#chapters [aria-pressed=true]').scrollIntoView({block:'center'})
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();orbit(false);drive(false)}});
 function detach(){
- if(follow&&playhead!=null&&motionOK){
-  const t=playhead/current.duration;
-  if(!current.flat){yaw+=Math.sin(t*TAU*1.5)*.62;pitch+=(1-t)*.36;zoom*=1+.08*Math.sin(t*Math.PI)}
- }
+ [yaw,pitch,zoom]=shotView();
  follow=false;orbit(false)
 }
 function scale(f){detach();zoom=clamp(zoom*f,.52,4.2);queue()}
@@ -339,7 +360,15 @@ document.addEventListener('keydown',e=>{
  if(!$('#angleMenu').hidden)$('#angleMenu').hidden=true;
  else if(step)endBuild();else if(focusShape>=0){clearFocus();queue()}else{document.body.classList.remove('cinema');fullIcon();resetView()}
 });
-selectModel(0);
+function openLinkedModel(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ const n=order.findIndex(m=>String(m.id)===params.get('model'));
+ selectModel(n<0?0:n);
+ const requested=Number(params.get('step'));
+ if(n>=0&&Number.isInteger(requested)&&requested>0&&requested<=current.steps.length)toStep(requested)
+}
+openLinkedModel();
+window.addEventListener('hashchange',openLinkedModel);
 let resizeTimer;
 window.addEventListener('resize',()=>{queue();clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{night();if(library.open)gallery()},140)});
 night();

@@ -2,9 +2,9 @@
 const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-const {models,shapes,L,counts,CART,BIG,hitchGap,deckHeight}=vm.runInNewContext(
- ['models','vehicles'].map(file=>fs.readFileSync('studio/'+file+'.js','utf8')).join('\n')+
- '\n;({models,shapes,L,counts,CART,BIG,hitchGap,deckHeight})'
+const {models,shapes,L,counts,CART,BIG,hitchGap,deckHeight,groupPose}=vm.runInNewContext(
+ ['models','vehicles','assembly','collection'].map(file=>fs.readFileSync('studio/'+file+'.js','utf8')).join('\n')+
+ '\n;({models,shapes,L,counts,CART,BIG,hitchGap,deckHeight,groupPose})'
 );
 const key=p=>p.map(x=>Math.round(x*1e5)).join(',');
 const key2=ab=>ab.map(key).sort().join('|');
@@ -27,7 +27,7 @@ function attachments(t){
 function check(m){
  const joins=new Map(),neighbors=m.tiles.map(()=>new Set());
  assert.deepEqual(m.counts,counts(m.tiles));
- assert.deepEqual([...new Set(m.tiles.map(t=>t.step))],Array.from({length:m.steps.length},(_,i)=>i+1),m.name);
+ assert.deepEqual([...new Set(m.tiles.map(t=>t.step))],Array.from({length:m.steps.length},(_,i)=>i+1).filter(i=>m.actions?.[i]?.type!=="join"),m.name);
  for(let [i,t] of m.tiles.entries()){
   for(const [p,q] of attachments(t)){
    const k=key2([p,q]);
@@ -70,12 +70,38 @@ function check(m){
   assert(eq(right[0]-left[0],2+hitchGap)&&eq(left[1],right[1])&&eq(left[2],right[2]),'hook mismatch')
  }
  const pp=m.tiles.map(poly);
+ for(const g of m.groups||[]){
+  const tag=m.name+' / '+g.name, ids=new Set(g.tiles.map(t=>m.tiles.indexOf(t)));
+  const old=m.tiles.flatMap((t,i)=>t.step<g.start?[i]:[]);
+  assert(g.tiles.length>1&&ids.size===g.tiles.length&&!ids.has(-1),tag+' invalid members');
+  assert.equal(m.actions[g.join].type,'join');
+  assert(!m.tiles.some(t=>t.step===g.join),tag+' duplicate inventory');
+  for(let step=g.start;step<g.join;step++)assert.equal(m.actions[step].group,g);
+  const seen=new Set([ids.values().next().value]);
+  for(const i of seen)for(const j of neighbors[i])if(ids.has(j))seen.add(j);
+  assert.equal(seen.size,ids.size,tag+' disconnected subassembly');
+  assert(old.some(j=>[...ids].some(i=>neighbors[i].has(j))),tag+' no mating edge');
+  const points=g.tiles.flatMap(t=>t.v);
+  assert(eq(Math.min(...points.map(groupPose(g,0)).map(p=>p[1])),g.ground),tag+' floating on workbench');
+  assert(points.every(p=>Math.hypot(...diff(p,groupPose(g,1)(p)))<eps),tag+' incorrect landing');
+  for(let n=0;n<40;n++){
+   const pose=groupPose(g,n/40);
+   for(const p of points){
+    assert(pose(p)[1]>=g.ground-eps,tag+' below table');
+    assert(eq(Math.hypot(...diff(p,points[0])),Math.hypot(...diff(pose(p),pose(points[0])))),tag+' joint deformation');
+   }
+   for(const i of ids){
+    const tile=m.tiles[i],moving=poly({...tile,v:tile.v.map(pose)});
+    for(const j of old)assert(!intersects(moving,pp[j]),tag+' intersects at '+n+'/40, tiles '+i+' and '+j);
+   }
+  }
+ }
  for(let i=0;i<pp.length;i++)for(let j=0;j<i;j++){
   assert(!intersects(pp[i],pp[j]),m.name+' overlap '+i+' and '+j)
  }
 }
 // Approximate the outside perimeter of each molded shape as a convex face.
-// Shared edges and point contacts are allowed. Test the completed shape only.
+// Shared edges and point contacts are allowed. Check joins and completed models.
 const diff=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=([x,y,z],[X,Y,Z])=>[y*Z-z*Y,z*X-x*Z,x*Y-y*X]
 const eps=1e-6;
 function poly(t){
@@ -140,7 +166,12 @@ for(const m of models.filter(m=>m.level===5||['月牙拱廊','彩窗观光车','
     assert(min===0||borne(lower[0]),label+' vertical wall without foundation')
    }
    if(shape===1||shape===3){
-    assert(lower.length===1&&edges.has(key2(lower[0])),label+' missing roof attachment')
+    // An inverted filler on the workbench must meet BOTH adjacent
+    // triangles along its sloping edges before the top row goes on.
+    const slopes=es.filter(([a,b])=>!eq(a[1],b[1]));
+    const infill=shape===1&&m.actions?.[step]?.type==='prepare'&&lower.length===0&&
+     slopes.length===2&&slopes.every(e=>edges.has(key2(e)));
+    assert(infill||(lower.length===1&&edges.has(key2(lower[0]))),label+' missing roof attachment')
    }
    if(min===0||lower.some(borne)){
     for(const p of v)if(eq(to(p),max))posts.add(key(p));
@@ -150,4 +181,5 @@ for(const m of models.filter(m=>m.level===5||['月牙拱廊','彩窗观光车','
   for(const e of es)edges.add(key2(e))
  }
 }
-console.log(models.length+' models, '+shapes.length+' tile shapes, '+models.reduce((n,m)=>n+m.steps.length,0)+' steps checked.');
+console.log(models.length+' models, '+shapes.length+' tile shapes, '+models.reduce((n,m)=>n+m.steps.length,0)+' steps, '+
+ models.flatMap(m=>m.groups||[]).length+' joins checked.');
