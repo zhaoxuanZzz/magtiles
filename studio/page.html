@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060c21">
+<title>磁力星球 · 3D 磁力片搭建图鉴</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main id="universe">
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="space" tabindex="0" aria-label="三维磁力片展台，可拖动旋转，双指缩放，方向键调整角度"></canvas>
+<header><button id="home" aria-label="回到星光总站"><svg width="44" height="46" viewBox="0 0 48 50" aria-hidden="true">
+<path fill="#ffb91f" d="M4 13Q3 11 6 10L22 2Q24 1 26 2L43 11Q46 13 43 14L26 23Q24 24 22 23Z"/>
+<path fill="#ff6761" d="M2 17Q2 15 5 16L20 24Q22 25 22 28V46Q22 49 19 47L4 39Q2 38 2 35Z"/>
+<path fill="#3279fa" d="M26 28Q26 25 28 24L44 16Q46 15 46 18V36Q46 38 44 39L29 47Q26 49 26 46Z"/>
+<path fill="#fff" d="M15 12L24 7L33 12L24 17ZM8 24L16 28L16 38L8 34ZM32 29L40 24V34L32 38Z" opacity=".92"/>
+</svg>磁力星球</button>
+<nav><button id="browse"><i data-i="grid"></i>模型库<i data-i="down"></i></button>
+<button id="faves" aria-label="我的收藏"><i data-i="heart"></i><span>我的收藏</span></button>
+<button id="stockBtn" aria-label="我的磁力片"><i data-i="blocks"></i><span>我的磁力片</span></button></nav></header>
+<section class="intro">
+<div id="heroGrade"></div>
+<div class="nameRow"><h1 id="featureName"></h1><button id="star" aria-label="收藏当前模型"></button></div>
+<div id="stats"></div>
+<div id="materialMenu"><button class="glass" id="listBtn"><i data-i="layers"></i>用料清单<i data-i="right"></i></button><button class="glass" id="finishBtn" aria-label="切换片材纹理"><i data-i="art"></i><span id="finishName"></span></button></div>
+<button id="drive" class="glass" aria-pressed="false" hidden></button>
+</section>
+<div id="tools" class="glass">
+<button id="enlarge" aria-label="放大" title="放大"><i data-i="plus"></i></button>
+<button id="shrink" aria-label="缩小" title="缩小"><i data-i="minus"></i></button>
+<span></span>
+<button id="views" aria-label="切换视角" title="切换视角"><i data-i="blocks"></i></button>
+<button id="reset" aria-label="还原视角" title="还原视角"><i data-i="reset"></i></button>
+<button id="full" aria-label="全屏" title="全屏"><i data-i="full"></i></button>
+</div>
+<div class="glass" id="angleMenu" hidden><button>立体</button><button>正面</button><button>俯视</button><button>侧面</button></div>
+<div id="switch"><button class="glass" id="prev" aria-label="上一个模型"><i data-i="left"></i></button><span id="serial"></span><button id="next" class="glass" aria-label="下一个模型"><i data-i="right"></i></button></div>
+<section id="dock" class="glass">
+<div id="normal">
+<button class="primary" id="auto"><i data-i="play"></i>自动搭建</button>
+<button id="manual"><i data-i="step"></i>分步搭建</button>
+<span class="sep"></span>
+<button id="explode" aria-pressed="false"><i data-i="expand"></i>分解</button>
+<button id="orbit" aria-pressed="false"><i data-i="orbit"></i>环绕</button>
+</div>
+<div id="movie" hidden>
+<div class="row"><b id="stepLabel"></b><span id="task"></span><button id="finish" aria-label="退出搭建"><i data-i="x"></i></button></div>
+<div id="needed"></div>
+<div id="timeline"><button id="back" aria-label="上一步"><i data-i="skipback"></i></button><button id="play" class="primary"></button><button id="forward" aria-label="下一步"><i data-i="skip"></i></button><input id="seek" type="range" aria-label="搭建进度" min="0" step=".01"><span id="time"></span><button id="speed" aria-label="播放速度">1×</button><button id="steps" title="选择步骤" aria-label="选择步骤"><i data-i="list"></i></button></div>
+</div>
+</section>
+<div id="guide"><i data-i="turn"></i>拖动旋转 · 双指缩放</div>
+<button id="unfocus" class="glass" hidden></button>
+</main>
+<dialog id="library"><button data-close aria-label="关闭模型库"><i data-i="x"></i></button>
+<section id="gallery">
+<div class="sectionTop">
+<h2 id="title">探索模型</h2><span id="resultCount" aria-live="polite"></span>
+<label class="search"><i data-i="search"></i><input id="search" type="search" placeholder="搜索模型…" aria-label="搜索模型"></label>
+</div>
+<div class="filters">
+<div id="themes"></div>
+<div class="select"><i data-i="sliders"></i><span id="levelLabel">全部难度</span><i data-i="down"></i><select id="level" aria-label="搭建难度"></select></div>
+</div>
+<div id="subBar"><label>用料 <select id="shapeChoice" aria-label="筛选片型"></select></label><div id="stockFilter" hidden><label><input type="checkbox" id="only">按已填数量筛选</label></div></div>
+<div id="cards"></div>
+<div id="empty" hidden><i data-i="blocks"></i><h3></h3><button class="light">查看全部模型</button></div>
+</section>
+</dialog>
+<dialog id="parts"><div class="row"><h2>用料清单</h2><button data-close aria-label="关闭用料清单"><i data-i="x"></i></button></div>
+<div id="partTitle"></div>
+<div id="materials"></div><p id="sizing" class="small" hidden></p>
+<p class="small">点选片型，在模型中查看位置。同尺寸的彩窗款和晶钻款合并计数。</p>
+<section id="tip"><h3><i data-i="bulb"></i>搭建提示</h3><p></p></section>
+<p class="small">请在成人陪伴下搭建。片材破损或磁铁松动时请立即停用。</p>
+</dialog>
+<dialog id="chapterList"><div class="row"><h2>选择搭建步骤</h2><button data-close aria-label="关闭"><i data-i="x"></i></button></div><div id="chapters"></div></dialog>
+<dialog id="styleDialog"><div class="row"><h2>片材纹理</h2><button data-close aria-label="关闭"><i data-i="x"></i></button></div>
+<div id="finishes"></div><p class="small">彩窗款有大块切面，晶钻款有细密的三角纹。同尺寸片材可以混用，切换纹理不会改变用料。</p></dialog>
+<dialog id="inventory">
+<div class="stockTop"><h2>我的磁力片</h2><button data-close aria-label="关闭"><i data-i="x"></i></button></div>
+<p>只填记得的数量，留空表示未知，填 0 表示没有。彩窗款和晶钻款按相同片型合计。</p>
+<form><div id="stockRows"></div>
+<p class="small">按小方片边长为 1、大正方形边长 2、小长方形宽 ½、底盘约 2×1、扇形半径 1、长三角顶角 30° 示意。窗格和栏片轮廓为估计，请对照实物。</p>
+<div class="row"><button type="button" class="light" id="clear">清空</button><span id="stockSum" aria-live="polite"></span><button class="primary" type="submit">保存</button></div></form>
+</dialog>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

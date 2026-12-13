@@ -1,0 +1,2241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060c21">
+<title>磁力星球 · 3D 磁力片搭建图鉴</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--white:#f5f8ff;--dim:#b1bfdf;--rule:#b1c6ff30;--tint:#8ca7ff16;--accent:#91adff;--pad:clamp(26px,3.8vw,84px);--bottom:clamp(22px,4.6vh,60px)}
+body{margin:0;color:var(--white);background:#060c21;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}svg,i,canvas{display:block}i{font-style:normal}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;background:none;padding:0;font-weight:550;transition:background .2s,color .2s,transform .18s,border-color .2s;white-space:nowrap}
+button,select,input[type=checkbox]{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default;opacity:.4}
+button:active:not(:disabled){transform:scale(.96)}:focus-visible{outline:3px solid #87ceff;outline-offset:1px}
+button svg{flex-shrink:0}svg{stroke-linecap:round}
+[hidden]{display:none!important}
+#universe{position:relative;overflow:hidden;isolation:isolate;height:100vh;height:100dvh;min-height:320px;user-select:none}
+#sky,#space{position:absolute;inset:0;width:100%;height:100%}
+#sky{z-index:-2}#space{touch-action:none;cursor:grab;z-index:-1;outline-offset:-4px}#space:active{cursor:grabbing}
+.glass,nav button,.light,[data-close],.save{background:linear-gradient(120deg,#8bb5ff14,#b7a8ff0a),#10193793;border:1px solid var(--rule);box-shadow:0 8px 26px #02041723,inset 0 1px #b1ddff09;backdrop-filter:blur(18px)}
+header,nav,.row,.nameRow,#stats,#heroGrade,#normal,#switch,#timeline,#guide,.sectionTop,.filters,#themes,.search,.select,.summary,.stockTop{display:flex;align-items:center}
+header,.row,.stockTop,.filters{justify-content:space-between}
+header{position:absolute;left:var(--pad);right:var(--pad);top:clamp(20px,3.6vh,44px);pointer-events:none}header button{pointer-events:auto}
+#home{font-size:24px;font-weight:850;letter-spacing:1.6px;gap:11px;text-shadow:0 2px 12px #4679ff44}
+#home svg{width:41px;height:43px;filter:drop-shadow(0 0 13px #518bff55)}
+nav{gap:12px}nav button{border-radius:24px;height:44px;gap:9px;padding:0 18px}
+nav button i svg{width:18px;height:18px}
+nav #browse{background:#6576da30;border-color:#91b3ff6e}
+nav #browse i:last-child svg{width:14px;margin-left:1px}
+.intro{position:absolute;top:18%;left:var(--pad);pointer-events:none;text-shadow:0 2px 18px #030c34bb}
+.intro button{pointer-events:auto}
+#heroGrade{gap:8px;color:#ffcf6a;font-size:14px;font-weight:600;letter-spacing:1px}
+#heroGrade svg{fill:#ffbd412e}#heroGrade span{width:3px;height:3px;border-radius:50%;background:#fff8;margin-inline:3px}
+.nameRow{gap:14px;margin:9px 0 11px}
+h1{font-size:clamp(35px,3.65vw,66px);letter-spacing:.03em;line-height:1.28;font-weight:850}
+#star{width:38px;height:42px;color:#e4edff}
+#star svg{width:24px;height:24px}
+#stats{gap:7px;color:#ccd7f0;font-size:15px}
+#stats b{font-size:18px;font-weight:600;color:#f9fbff;font-variant-numeric:tabular-nums}
+#stats i{height:14px;width:1px;background:#a6c2ff5e;margin:0 7px}
+#listBtn{margin-top:23px;border-radius:24px;gap:9px;padding:0 15px 0 17px;height:43px;font-size:14px}
+#listBtn i:first-child{color:#a6c1ff}
+#listBtn i:last-child svg{width:15px;margin-left:3px}
+#tools,#angleMenu{display:flex;flex-direction:column;align-items:center;position:absolute;right:var(--pad);top:51%;transform:translateY(-50%);border-radius:30px;padding:7px;gap:3px}
+#tools button,#angleMenu button{width:42px;height:42px;border-radius:50%}
+#tools span{width:24px;height:1px;background:var(--rule);margin:3px 0}
+#angleMenu{right:calc(var(--pad) + 68px);border-radius:20px;z-index:2}#angleMenu button{width:78px;border-radius:15px}
+#dock,#switch,#guide{position:absolute;bottom:var(--bottom)}
+#dock{left:50%;transform:translateX(-50%);border-radius:40px;background:linear-gradient(112deg,#213565aa,#181d45cb),#0c173a9c;border-color:#a2beff47;padding:9px;box-shadow:0 8px 36px #00072c66,inset 0 1px #bbcfff1a}
+#normal{gap:3px}
+#normal button{height:53px;border-radius:27px;padding:0 19px;font-size:16px}
+.primary{background:linear-gradient(108deg,#397ffa,#6255ff 70%,#895ffa);box-shadow:inset 0 1px 2px #aeccffad,0 2px 16px #364eff5c;color:white;border-radius:30px}
+#normal #auto{padding:0 25px;margin-right:4px}
+#auto svg,#timeline svg{fill:currentColor}
+#normal .sep{height:21px;width:1px;background:var(--rule);margin:0 7px}
+#normal button[aria-pressed=true]{color:#ade4ff;background:#4160b781}
+#switch{left:var(--pad);gap:15px;height:73px}
+#switch button{width:43px;height:43px;border-radius:50%}
+#serial{color:#9faecc;font-size:14px;letter-spacing:.5px;word-spacing:3px;font-variant-numeric:tabular-nums}
+#serial b{color:white;font-size:17px}
+#guide{height:73px;gap:8px;right:var(--pad);font-size:13px;color:#a8bdde}
+#guide svg{width:20px}
+#unfocus{position:absolute;left:50%;bottom:calc(var(--bottom) + 94px);transform:translateX(-50%);color:white;border-radius:21px;padding:10px 17px;gap:13px}
+.cinema header,.cinema .intro,.cinema #guide,.cinema #switch{display:none}
+.building #switch,.building #guide{display:none}
+.building #dock{width:min(720px,91vw);padding:15px 23px 12px;border-radius:26px;bottom:clamp(12px,2vh,28px)}
+#movie .row{gap:14px}#stepLabel{color:#98cfff;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+#finish{margin-left:auto;width:30px;height:30px;border-radius:50%}
+#task{font-size:16px;font-weight:600}
+#needed{font-size:13px;color:var(--dim);margin:1px 0 7px}
+#timeline{gap:9px}
+#timeline button{flex:none;width:38px;height:38px;border-radius:50%}
+#timeline #play{width:44px;height:44px}
+#timeline #speed{width:49px;border-radius:20px;font-size:14px}
+#timeline #steps svg{fill:none}
+#seek{flex:1;height:26px;cursor:pointer;appearance:none;background:none;margin-inline:6px;min-width:35px}
+#seek::-webkit-slider-runnable-track{background:linear-gradient(90deg,#7798ff var(--progress),#abbaff35 var(--progress));height:5px;border-radius:7px}
+#seek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:white;border-radius:50%;margin-top:-4.5px;box-shadow:0 0 12px #5caaff}
+#time{font-size:13px;white-space:nowrap;color:#c5d2f4;font-variant-numeric:tabular-nums}
+dialog{padding:25px;border:1px solid #7896e157;border-radius:26px;color:var(--white);background:linear-gradient(145deg,#172852,#0c1430);width:min(440px,93vw);max-height:92dvh;max-width:none;box-shadow:0 24px 110px #01051ecc;scrollbar-width:thin;scrollbar-color:#556595 transparent;overscroll-behavior:contain}
+dialog::backdrop{background:#03091eb0;backdrop-filter:blur(7px)}
+[data-close],.save{width:38px;height:38px;border-radius:50%;flex:none}
+h2{font-size:22px}
+#library{width:min(1100px,95vw);padding:26px;min-height:54dvh}
+#library>[data-close]{position:absolute;top:27px;right:25px}
+.sectionTop{gap:12px;margin:0 56px 20px 0}#resultCount{color:var(--dim);font-size:14px}
+.search,.select,#themes button,.light{background:var(--tint);border:1px solid var(--rule);gap:7px;border-radius:15px;height:40px;padding-inline:14px}
+.search{width:235px;color:#adbbde;margin-left:auto;border-radius:23px}
+.search input{border:0;outline:none;width:100%;background:none;color:white}
+.search input::placeholder{color:var(--dim)}
+.search:focus-within,.select:focus-within{box-shadow:0 0 0 3px #89ade144}
+.filters{gap:12px;margin-bottom:22px}#themes{gap:8px;flex-wrap:wrap}
+#themes button,.select{font-size:14px}
+#themes button[aria-pressed=true],#chapters button[aria-pressed=true]{background:#4855c9;border-color:#7793fb;color:white}
+.select{flex:none;position:relative}.select i:last-of-type svg{width:15px}
+.select select{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+#stockFilter{margin:0 0 16px;color:var(--dim)}
+#stockFilter input{width:17px;height:17px;vertical-align:-3px;margin-right:9px;accent-color:#657aff}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+article{min-width:0;position:relative}
+.cardMain{display:block;text-align:left;background:radial-gradient(ellipse at 50% 44%,#2f4b91,#111e40 75%);width:100%;border-radius:19px;border:1px solid var(--rule);padding:32px 12px 12px}
+.cardMain:hover,.mat:hover{border-color:#819dff}
+.thumbnail{width:100%;aspect-ratio:1.36}
+.cardMain strong,.cardMain small{display:block;margin-left:5px}
+.cardMain strong{margin-top:8px;font-size:17px}.cardMain small{margin-top:2px;color:var(--dim);font-weight:400;font-size:13px}
+.grade{position:absolute;left:14px;top:13px;font-size:13px;display:flex;gap:5px;align-items:center;color:#e1ebff}
+.bars{display:flex;align-items:end;gap:2px}
+.bars b{width:3px;background:var(--tone);height:5px;border-radius:2px}.bars b:nth-child(2){height:8px}.bars b:nth-child(3){height:11px}.bars b:nth-child(4){height:14px}.bars b.off{background:#58719d}
+.save{position:absolute;right:9px;top:7px;width:33px;height:33px;color:#b6c5ef}
+:is(.save,#star)[aria-pressed=true] svg{color:#ff6487;fill:currentColor}
+#empty{text-align:center;padding:60px 0;color:var(--dim)}
+#empty svg{margin:auto;width:52px;height:52px;color:#94b4ee}#empty h3{margin:20px 0}
+#stockRows,#materials,#chapters{display:grid;gap:10px;margin:15px 0}
+.mat,#stockRows label,#chapters button{display:flex;align-items:center;justify-content:flex-start;gap:12px;border:1px solid var(--rule);padding:11px 14px;border-radius:14px;background:var(--tint);white-space:normal;text-align:left}
+.mat strong{margin-left:auto;font-size:17px}.mat em{display:block;font-style:normal;font-size:12px;color:#ffc376}
+#inventory p,#parts p,#partTitle{margin:12px 0;color:var(--dim);line-height:1.7}
+.small{font-size:13px}
+#stockRows input{margin-left:auto;width:76px;border:0;border-radius:9px;background:#0e1939;text-align:center;padding:6px;font-weight:bold}
+#inventory .row{gap:12px;margin-top:18px}#inventory .row button{height:46px}#inventory .primary{flex:1}
+#tip{border-top:1px solid var(--rule);padding-top:14px;margin-top:18px}#tip h3{font-size:16px;display:flex;align-items:center;gap:6px;color:#ffd98c}
+#tip p{color:#e0eaff}
+@media(hover:hover){
+#tools button:hover,#angleMenu button:hover,#normal button:not(.primary):hover,#timeline button:not(.primary):hover,#chapters button:hover,#themes button:hover,.light:hover,#finish:hover{background:#9bb2ff29}
+header nav button:hover,#switch button:hover,#listBtn:hover,[data-close]:hover,.save:hover{border-color:#abc6ff99;background:#41589096}
+.primary:hover{filter:brightness(1.15)}#star:hover{color:#ff85ad}
+}
+@media(max-width:1080px){
+#guide{display:none}
+#normal button{padding-inline:13px;font-size:15px}
+#switch{gap:8px}
+#switch button{width:38px;height:38px}
+#themes button{padding-inline:10px}
+#cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:930px){
+#normal button{font-size:14px;padding-inline:12px}#normal #auto{padding-inline:18px}
+.intro{top:14%}h1{font-size:32px}
+#tools{padding:4px}#tools button{width:38px;height:38px}
+#switch{bottom:calc(var(--bottom) + 86px);height:40px}
+#dock{bottom:23px}
+#themes{display:grid;grid-template-columns:repeat(3,1fr);flex:1}
+}
+@media(max-width:699px){
+:root{--pad:18px}
+header{top:17px}#home{font-size:18px;gap:7px;letter-spacing:.6px}
+#home svg{width:32px;height:34px}
+nav{gap:7px}nav button{font-size:13px;height:36px;padding:0;width:36px}nav button span,#browse i:last-child{display:none}nav #browse{width:auto;gap:5px;padding-inline:12px}
+.intro{top:clamp(72px,10dvh,104px)}
+#heroGrade{font-size:12px;gap:5px}#heroGrade svg{width:15px}
+.nameRow{gap:10px;margin:4px 0}
+h1{font-size:clamp(24px,6.9vw,33px)}#star{width:34px;height:34px}#star svg{width:20px}
+#stats{font-size:12px;gap:4px}#stats b{font-size:14px}#stats i{margin-inline:4px;height:11px}
+#listBtn{position:absolute;left:calc(100vw - 2 * var(--pad) - 106px);bottom:0;height:34px;width:106px;padding:0;gap:4px;font-size:12px}
+#listBtn i:first-child svg{width:16px}#listBtn i:last-child svg{width:12px;margin:0}
+#tools{flex-direction:row;right:var(--pad);top:auto;bottom:calc(90px + env(safe-area-inset-bottom));transform:none;padding:1px;gap:0;border-radius:18px}
+#tools button{width:36px;height:36px}#tools button svg{width:17px;height:17px}
+#tools span{width:1px;height:16px;margin-inline:3px}
+#angleMenu{right:var(--pad);top:auto;bottom:calc(137px + env(safe-area-inset-bottom));transform:none}
+#switch{height:40px;bottom:calc(90px + env(safe-area-inset-bottom));gap:8px}
+#serial{font-size:12px;word-spacing:0}#serial b{font-size:14px}
+#dock{width:calc(100% - 28px);max-width:520px;padding:6px;border-radius:32px;bottom:calc(17px + env(safe-area-inset-bottom))}
+#normal{justify-content:space-around;gap:0}
+#normal .sep{margin:0 3px}
+#normal button,#normal #auto{height:45px;font-size:13px;gap:4px;padding:0 8px;margin:0}#normal #auto{padding:0 13px}
+#normal button svg{width:17px;height:17px}
+.building #dock{padding:9px 13px;width:94vw;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:21px}
+.building #tools{bottom:auto;top:clamp(168px,22dvh,210px);right:var(--pad)}
+.building #angleMenu{bottom:auto;top:calc(22dvh + 43px)}
+#movie .row{gap:7px}#stepLabel,#needed{font-size:11px}#needed{margin:2px 0}
+#task{font-size:13px;white-space:normal}#finish{flex:none;width:26px}
+#timeline{gap:2px}#timeline button{width:34px;height:36px}#timeline #play{width:38px;height:38px}#timeline #speed{width:37px}
+#time{display:none}
+#unfocus{bottom:142px;font-size:13px}
+#library{padding:17px 12px}
+#library>[data-close]{top:14px;right:12px}
+#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sectionTop{margin:0 48px 14px 0;gap:8px}.sectionTop h2{font-size:19px}
+#resultCount{display:none}.search{width:55%;font-size:13px;height:36px}
+.filters{flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#themes{flex-basis:100%;gap:6px}#themes button,.select{font-size:12px;padding:0 4px;gap:4px;border-radius:12px;height:36px}.select{padding:0 10px}
+#themes svg{width:16px}
+.cardMain{padding:35px 6px 10px}.cardMain strong{font-size:15px}.cardMain small{font-size:12px}
+.grade{font-size:11px;left:10px;top:11px}
+.save{width:29px;height:29px}.save svg{width:16px}
+}
+@media(max-width:380px){
+:root{--pad:12px}#normal button,#normal #auto{font-size:12px;padding:0 6px}
+#normal .sep,#tools span,#tools #full{display:none}#switch{gap:6px}
+}
+@media(max-height:575px) and (orientation:landscape){
+header{top:9px}#home{font-size:17px}#home svg{width:30px;height:32px}nav button{height:33px;font-size:13px}
+#dock{bottom:9px;padding:5px}#normal button{height:39px}
+.intro{top:19%}h1{font-size:24px}.nameRow{margin:0}#heroGrade,#stats{font-size:11px}#stats b{font-size:14px}
+#switch{bottom:15px;height:auto}#serial,#guide{display:none}#tools button{width:32px;height:32px}#tools{padding:3px}
+#listBtn{margin-top:10px;height:34px;font-size:12px}
+.building #dock{padding:4px 12px;width:80vw;border-radius:20px}
+#movie .row{height:25px}#task{font-size:13px}#time{font-size:12px}#needed{display:none}#timeline button,#timeline #play{height:33px;width:33px}
+}
+@media(max-width:730px) and (orientation:landscape){
+ #switch{display:contents}
+ #prev,#next{position:absolute;bottom:14px}
+ #prev{left:10px}#next{right:10px}
+ #dock{max-width:calc(100vw - 116px)}
+ #serial,.building #switch{display:none}
+ #normal .sep{display:none}
+ #normal button,#normal #auto{padding:0 7px;font-size:13px;gap:5px}
+ #tools,.building #tools{top:55%;bottom:auto;transform:translateY(-50%);right:14px;flex-direction:column}
+ #tools span,#tools #full{display:none}
+ #listBtn{position:static;margin-top:8px}
+ #angleMenu,.building #angleMenu{top:53%;bottom:auto;transform:translateY(-50%);right:57px}
+ nav button span,#browse i:last-child{display:none}
+ #task{white-space:normal;font-size:12px}
+}
+@media(max-width:555px) and (orientation:landscape){
+ #normal button,#normal #auto{font-size:12px;gap:4px;padding:0 5px}
+ #normal #orbit i,#normal #explode i{display:none}
+ #normal button svg{width:14px}
+ #stats{font-size:11px}#stats b{font-size:12px}
+}
+@media(max-width:360px){
+ #normal button,#normal #auto{padding:0 4px;gap:2px}
+ #normal button svg{width:15px}
+ #stockRows label{padding-inline:8px;gap:6px}
+ #stockRows input{width:53px}
+ #inventory{padding:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #sky{animation:glimmer 10s ease-in-out infinite alternate}
+ @keyframes glimmer{0%,100%{opacity:1}50%{opacity:.87}}
+ #universe:before{content:"";position:absolute;z-index:-2;pointer-events:none;left:66%;top:9%;height:1px;width:min(180px,20vw);background:linear-gradient(90deg,#fff,#85ceff77,transparent);transform:rotate(-27deg);opacity:0;animation:comet 13s linear infinite}
+ @keyframes comet{0%,8%{opacity:0;translate:20vw -10vw}9%{opacity:1}15%,100%{opacity:0;translate:-20vw 10vw}}
+}
+#materialMenu{display:flex;gap:10px;align-items:center;margin-top:22px}
+#materialMenu button{margin:0;height:42px;position:static;border-radius:24px}
+#finishBtn{padding-inline:14px;font-size:14px}
+#finishBtn svg{color:#c6b7ff}
+#finishes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+#finishes button{display:grid;justify-items:center;border:1px solid var(--rule);background:var(--tint);padding:18px 2px 10px;border-radius:16px;font-size:14px}
+#finishes button[aria-pressed=true],.mat[aria-pressed=true]{background:#304995;border-color:#7ba4ff}
+#finishes button span{display:flex;align-items:end;justify-content:center}
+#finishes img{width:52px}#finishes img+img{width:43px;margin:0 0 -5px -22px;filter:drop-shadow(-3px -2px 3px #08102699)}
+#styleDialog .small{color:var(--dim)}
+#inventory,#parts{width:min(620px,94vw)}
+#stockRows,#materials{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#stockRows label,.mat{font-size:14px;gap:9px;padding:8px 11px}
+#stockRows input{width:61px}
+.partIcon{width:38px;height:38px}
+#stockSum{color:#bcd5ff;font-size:14px}
+#subBar{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:0 0 15px;color:var(--dim);font-size:14px}
+#shapeChoice{padding:6px 10px;border-radius:12px;border:1px solid var(--rule);background:#192b54;color:white;margin-left:4px}
+#stockFilter{margin:0}
+.filters{margin-bottom:14px}
+#needed{white-space:normal;line-height:1.5}
+@media(max-width:930px){#materialMenu{gap:7px;margin-top:15px}#materialMenu button{padding:0 11px;font-size:13px;gap:6px}}
+@media(max-width:699px) and (orientation:portrait){
+#materialMenu{position:absolute;left:calc(100vw - 2 * var(--pad) - 143px);bottom:0;width:143px;margin:0;gap:5px}
+#materialMenu button{padding:0;gap:4px;height:34px;font-size:12px}
+#materialMenu #listBtn{width:104px}
+#finishBtn{width:34px}
+#finishName{display:none}
+#finishBtn svg{width:17px}
+#stats{gap:3px;font-size:11px}#stats b{font-size:13px}#stats i{margin-inline:3px}
+}
+@media(max-width:570px){
+#inventory,#parts{padding:17px}
+#stockRows{grid-template-columns:1fr}
+#stockRows label,.mat{font-size:13px;padding:7px;gap:5px}
+#stockRows label{padding-inline:12px}
+#stockRows input{width:70px}
+.partIcon{width:30px;height:30px}
+#materials .mat strong{font-size:14px;margin-left:auto}
+#materials .mat span{white-space:normal;line-height:1.3}
+#inventory .row{position:sticky;bottom:-17px;background:#0f1a39;padding:10px 2px}
+#finishes button{font-size:12px}
+}
+@media(max-width:360px){#materialMenu{left:calc(100vw - 2 * var(--pad) - 118px);width:118px}#listBtn i:last-child{display:none}#materialMenu #listBtn{width:80px}#materials{grid-template-columns:1fr}}
+@media(max-height:575px) and (orientation:landscape){#materialMenu{margin-top:6px}#materialMenu button{height:33px;padding-inline:9px;font-size:12px}#finishName{display:none}}
+
+#subBar label{display:flex;align-items:center;gap:5px}
+#materials .mat strong{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.mat img{flex:none}
+#materialMenu button:hover{border-color:#abc6ff99;background:#41589096}
+@media(max-width:570px){
+#materials .mat{padding:8px 6px;gap:4px}
+#materials .mat strong{font-size:13px}
+#materials .mat span{font-size:12px}
+#materials .partIcon{width:27px;height:28px}
+#shapeChoice{width:139px}
+#subBar{font-size:13px;margin-top:-52px;justify-content:flex-end;gap:7px;min-height:37px;margin-bottom:12px}
+#stockFilter{width:100%}
+}
+@media(min-width:571px) and (max-width:699px){#subBar{margin-top:-52px;justify-content:flex-end;min-height:38px}}
+@media(max-width:365px){#subBar{margin-top:0;justify-content:flex-start}}
+
+#needed{display:flex;align-items:center;gap:7px;margin:5px 0 7px;flex-wrap:wrap;color:var(--dim)}
+#needed button{font-size:13px;gap:4px;padding:3px 9px 3px 6px;border-radius:10px;background:#7795f621;color:#f0f4ff;border:1px solid #91a7ff21}
+#needed button[aria-pressed=true]{background:#304991;border-color:#96bdff}
+#needed .partIcon{width:26px;height:26px}
+#needed b{font-variant-numeric:tabular-nums;font-weight:600}
+#needed.many span{display:none}
+@media(max-width:699px){
+ #needed{gap:5px;margin:4px 0}
+ #needed button{font-size:12px;gap:3px;padding:3px 6px}
+ #needed .partIcon{width:23px;height:23px}
+ #needed.crowded span{display:none}
+ #needed.many small{display:none}
+ #needed small{font-size:12px}
+}
+@media(max-width:380px){
+ #needed button{padding-inline:4px}
+ #needed .partIcon{width:21px;height:21px}
+}
+@media(max-width:350px){
+ #needed.many{gap:3px}
+ #needed.many button{padding-inline:2px;font-size:11px}
+ #needed.crowded small{display:none}
+}
+@media(max-height:575px) and (orientation:landscape){
+ #needed{margin:2px 0;gap:6px}
+ #needed .partIcon{width:19px;height:19px}
+ #needed button{padding:1px 5px;font-size:11px}
+ #needed small{font-size:11px}
+}
+@media(max-height:400px) and (orientation:landscape){
+ .building #materialMenu{display:none}
+}
+
+#drive{position:absolute;left:0;top:calc(100% + 12px);height:40px;gap:8px;background:#15365cdd;border-color:#6deaff70;color:#99f9ff;border-radius:24px;padding-inline:18px}
+#drive[aria-pressed=true]{background:#0b6578de;color:white}
+#drive:hover{border-color:#99f9ff}
+.building #drive{display:none}
+#parts #sizing{font-size:13px;line-height:1.6;color:#c1dcff}
+.partIcon{object-fit:contain}
+@media(max-width:699px) and (orientation:portrait){#drive{height:33px;padding-inline:12px;gap:5px;top:calc(100% + 10px);font-size:13px}}
+@media(max-height:575px) and (orientation:landscape){#drive{height:31px;top:calc(100% + 7px);font-size:12px;gap:5px;padding-inline:9px}}
+</style>
+</head>
+<body>
+<main id="universe">
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="space" tabindex="0" aria-label="三维磁力片展台，可拖动旋转，双指缩放，方向键调整角度"></canvas>
+<header><button id="home" aria-label="回到星光总站"><svg width="44" height="46" viewBox="0 0 48 50" aria-hidden="true">
+<path fill="#ffb91f" d="M4 13Q3 11 6 10L22 2Q24 1 26 2L43 11Q46 13 43 14L26 23Q24 24 22 23Z"/>
+<path fill="#ff6761" d="M2 17Q2 15 5 16L20 24Q22 25 22 28V46Q22 49 19 47L4 39Q2 38 2 35Z"/>
+<path fill="#3279fa" d="M26 28Q26 25 28 24L44 16Q46 15 46 18V36Q46 38 44 39L29 47Q26 49 26 46Z"/>
+<path fill="#fff" d="M15 12L24 7L33 12L24 17ZM8 24L16 28L16 38L8 34ZM32 29L40 24V34L32 38Z" opacity=".92"/>
+</svg>磁力星球</button>
+<nav><button id="browse"><i data-i="grid"></i>模型库<i data-i="down"></i></button>
+<button id="faves" aria-label="我的收藏"><i data-i="heart"></i><span>我的收藏</span></button>
+<button id="stockBtn" aria-label="我的磁力片"><i data-i="blocks"></i><span>我的磁力片</span></button></nav></header>
+<section class="intro">
+<div id="heroGrade"></div>
+<div class="nameRow"><h1 id="featureName"></h1><button id="star" aria-label="收藏当前模型"></button></div>
+<div id="stats"></div>
+<div id="materialMenu"><button class="glass" id="listBtn"><i data-i="layers"></i>用料清单<i data-i="right"></i></button><button class="glass" id="finishBtn" aria-label="切换片材纹理"><i data-i="art"></i><span id="finishName"></span></button></div>
+<button id="drive" class="glass" aria-pressed="false" hidden></button>
+</section>
+<div id="tools" class="glass">
+<button id="enlarge" aria-label="放大" title="放大"><i data-i="plus"></i></button>
+<button id="shrink" aria-label="缩小" title="缩小"><i data-i="minus"></i></button>
+<span></span>
+<button id="views" aria-label="切换视角" title="切换视角"><i data-i="blocks"></i></button>
+<button id="reset" aria-label="还原视角" title="还原视角"><i data-i="reset"></i></button>
+<button id="full" aria-label="全屏" title="全屏"><i data-i="full"></i></button>
+</div>
+<div class="glass" id="angleMenu" hidden><button>立体</button><button>正面</button><button>俯视</button><button>侧面</button></div>
+<div id="switch"><button class="glass" id="prev" aria-label="上一个模型"><i data-i="left"></i></button><span id="serial"></span><button id="next" class="glass" aria-label="下一个模型"><i data-i="right"></i></button></div>
+<section id="dock" class="glass">
+<div id="normal">
+<button class="primary" id="auto"><i data-i="play"></i>自动搭建</button>
+<button id="manual"><i data-i="step"></i>分步搭建</button>
+<span class="sep"></span>
+<button id="explode" aria-pressed="false"><i data-i="expand"></i>分解</button>
+<button id="orbit" aria-pressed="false"><i data-i="orbit"></i>环绕</button>
+</div>
+<div id="movie" hidden>
+<div class="row"><b id="stepLabel"></b><span id="task"></span><button id="finish" aria-label="退出搭建"><i data-i="x"></i></button></div>
+<div id="needed"></div>
+<div id="timeline"><button id="back" aria-label="上一步"><i data-i="skipback"></i></button><button id="play" class="primary"></button><button id="forward" aria-label="下一步"><i data-i="skip"></i></button><input id="seek" type="range" aria-label="搭建进度" min="0" step=".01"><span id="time"></span><button id="speed" aria-label="播放速度">1×</button><button id="steps" title="选择步骤" aria-label="选择步骤"><i data-i="list"></i></button></div>
+</div>
+</section>
+<div id="guide"><i data-i="turn"></i>拖动旋转 · 双指缩放</div>
+<button id="unfocus" class="glass" hidden></button>
+</main>
+<dialog id="library"><button data-close aria-label="关闭模型库"><i data-i="x"></i></button>
+<section id="gallery">
+<div class="sectionTop">
+<h2 id="title">探索模型</h2><span id="resultCount" aria-live="polite"></span>
+<label class="search"><i data-i="search"></i><input id="search" type="search" placeholder="搜索模型…" aria-label="搜索模型"></label>
+</div>
+<div class="filters">
+<div id="themes"></div>
+<div class="select"><i data-i="sliders"></i><span id="levelLabel">全部难度</span><i data-i="down"></i><select id="level" aria-label="搭建难度"></select></div>
+</div>
+<div id="subBar"><label>用料 <select id="shapeChoice" aria-label="筛选片型"></select></label><div id="stockFilter" hidden><label><input type="checkbox" id="only">按已填数量筛选</label></div></div>
+<div id="cards"></div>
+<div id="empty" hidden><i data-i="blocks"></i><h3></h3><button class="light">查看全部模型</button></div>
+</section>
+</dialog>
+<dialog id="parts"><div class="row"><h2>用料清单</h2><button data-close aria-label="关闭用料清单"><i data-i="x"></i></button></div>
+<div id="partTitle"></div>
+<div id="materials"></div><p id="sizing" class="small" hidden></p>
+<p class="small">点选片型，在模型中查看位置。同尺寸的彩窗款和晶钻款合并计数。</p>
+<section id="tip"><h3><i data-i="bulb"></i>搭建提示</h3><p></p></section>
+<p class="small">请在成人陪伴下搭建。片材破损或磁铁松动时请立即停用。</p>
+</dialog>
+<dialog id="chapterList"><div class="row"><h2>选择搭建步骤</h2><button data-close aria-label="关闭"><i data-i="x"></i></button></div><div id="chapters"></div></dialog>
+<dialog id="styleDialog"><div class="row"><h2>片材纹理</h2><button data-close aria-label="关闭"><i data-i="x"></i></button></div>
+<div id="finishes"></div><p class="small">彩窗款有大块切面，晶钻款有细密的三角纹。同尺寸片材可以混用，切换纹理不会改变用料。</p></dialog>
+<dialog id="inventory">
+<div class="stockTop"><h2>我的磁力片</h2><button data-close aria-label="关闭"><i data-i="x"></i></button></div>
+<p>只填记得的数量，留空表示未知，填 0 表示没有。彩窗款和晶钻款按相同片型合计。</p>
+<form><div id="stockRows"></div>
+<p class="small">按小方片边长为 1、大正方形边长 2、小长方形宽 ½、底盘约 2×1、扇形半径 1、长三角顶角 30° 示意。窗格和栏片轮廓为估计，请对照实物。</p>
+<div class="row"><button type="button" class="light" id="clear">清空</button><span id="stockSum" aria-live="polite"></span><button class="primary" type="submit">保存</button></div></form>
+</dialog>
+<script>// Coordinates are in small square edge lengths. +Y is up, +Z faces the viewer.
+const shapes=['正方形','等边三角形','直角等腰三角形','长三角形','镂空方框','拱门片','四格窗','H 形片','小长方形','长方窗框','扇形片','U 形栏片','大正方形','小车底盘'],
+themes=['全部主题','建筑城堡','交通工具','动物世界','太空探索','创意拼图'],
+levels=['全部难度','基础','进阶','挑战','大师'],
+models=[], sqrt=Math.sqrt,H=sqrt(.75),L=.5/Math.tan(Math.PI/12), tip=sqrt(L*L-.25);
+const [B,G,Y,R,P,O,A,M]=[0,1,2,3,4,5,6,7];
+const BIG=12,CART=13,deckHeight=.56,hitchGap=.4;
+const [FRAME,ARCH,CROSS,LINK,HALF,SLOT,SECTOR,RAIL]=[4,5,6,7,8,9,10,11];
+// Only full-height, upright, exposed panels. The side partitions and slabs
+// remain continuous. Each list is one facade, from left to right.
+const glazing=new Map();
+function windows(name,y,z,start,...row){
+ row.forEach((shape,i)=>{if(shape)glazing.set([name,start+i,y,z].join('/'),shape)})
+}
+windows('森林小屋',0,1,0,ARCH,CROSS);
+windows('星际火箭',1,1,0,FRAME);
+windows('跨海大桥',1,1,1,FRAME,0,FRAME);
+windows('月球基地',0,3,0,CROSS,ARCH,CROSS);
+windows('月球基地',1,2,1,FRAME);
+windows('海边灯塔',2,1,0,CROSS);
+windows('海边灯塔',2,0,0,FRAME);
+windows('太空卫星',0,1,-2,CROSS,0,FRAME,0,CROSS);
+windows('山谷隧道',0,2,0,FRAME,0,FRAME);
+windows('山谷隧道',1,2,1,CROSS);
+windows('云端宫殿',1,3,0,CROSS,0,CROSS);
+windows('云端宫殿',3,2,1,FRAME);
+windows('星际空间站',0,3,0,ARCH);
+windows('星际空间站',1,1,0,FRAME);
+windows('海港小镇',0,1,0,CROSS,ARCH,FRAME);
+windows('海港小镇',2,1,3,CROSS);
+windows('星海邮轮',1,2,1,FRAME,CROSS,FRAME,CROSS);
+windows('星海邮轮',2,2,1,FRAME);
+windows('魔法学院',0,2,0,FRAME,ARCH,0,0,0,ARCH,FRAME);
+windows('魔法学院',1,1,1,0,CROSS,FRAME,CROSS);
+windows('魔法学院',2,1,0,CROSS,0,0,0,0,0,CROSS);
+windows('魔法学院',3,1,3,FRAME);
+windows('火星发射场',4,2,2,FRAME);
+windows('云中廊桥',1,1,0,CROSS,FRAME,0,FRAME,0,FRAME,CROSS);
+windows('云中廊桥',2,1,2,FRAME,0,FRAME);
+windows('远征号星舰',0,7,5,FRAME);
+windows('远征号星舰',1,4,4,CROSS,0,CROSS);
+windows('远征号星舰',2,3,5,FRAME);
+windows('极光邮轮',1,3,1,FRAME,CROSS,FRAME,ARCH,FRAME,CROSS,FRAME);
+windows('极光邮轮',2,3,2,CROSS,FRAME,FRAME,CROSS);
+windows('星轨列车',1,2,0,FRAME,CROSS,FRAME,0,FRAME,CROSS,FRAME,0,0,FRAME);
+windows('星轨列车',1,0,0,FRAME,CROSS,FRAME,0,FRAME,CROSS,FRAME);
+windows('星轨列车',0,2,3,ARCH,0,0,0,ARCH);
+windows('银河观测站',0,7,3,ARCH);
+windows('银河观测站',2,7,2,FRAME,0,FRAME);
+windows('银河观测站',2,5,0,CROSS,0,0,0,0,0,CROSS);
+windows('银河观测站',2,4,2,FRAME,0,FRAME);
+windows('银河观测站',4,4,3,CROSS);
+windows('雾海长桥',1,2,0,CROSS,FRAME,0,0,0,0,0,0,0,FRAME,CROSS);
+windows('雾海长桥',2,1,2,FRAME,0,CROSS,0,CROSS,0,FRAME);
+windows('琉璃宝塔',0,5,2,ARCH);
+windows('琉璃宝塔',1,5,0,FRAME,0,CROSS,0,FRAME);
+windows('琉璃宝塔',2,4,1,CROSS,0,CROSS);
+windows('琉璃宝塔',3,4,2,FRAME);
+windows('琉璃宝塔',5,3,2,FRAME);
+function counts(tiles){let c=shapes.map(()=>0);for(const t of tiles)c[t.shape]++;return c}
+function model(name,theme,level,tint,view,make){
+ let tiles=[],steps=[],keys=new Set(),car=0;
+ function assembly(n){car=n}
+ function stage(label){steps.push(label)}
+ function add(shape,col,...v){
+  const key=v.map(p=>p.map(x=>Math.round(x*1000)).join(',')).sort().join(';');
+  if(keys.has(key))return;
+  keys.add(key);tiles.push({shape,col,v,step:steps.length,car});
+ }
+ function base(x,y,z,c){add(0,c,[x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1])}
+ function face(x,y,z,c){add(glazing.get([name,x,y,z].join("/"))||0,c,[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z])}
+ function side(x,y,z,c){add(0,c,[x,y,z],[x,y,z+1],[x,y+1,z+1],[x,y+1,z])}
+ function walls(x,y,z,c,d){face(x,y,z+1,c);face(x,y,z,c);side(x,y,z,d);side(x+1,y,z,d)}
+ function block(x,y,z,c,d=c,top=d){base(x,y,z,c);walls(x,y,z,c,d);if(top!=null)base(x,y+1,z,top)}
+ function pyramid(x,y,z,c,d,tall=false){
+  const a=[x+.5,y+(tall?tip:Math.SQRT1_2),z+.5],type=tall?3:1;
+  for(let i of [0,1]){
+   add(type,c,[x,y,z+i],[x+1,y,z+i],a);add(type,d,[x+i,y,z],[x+i,y,z+1],a)
+  }
+ }
+ function roof(x,y,z,c,d,ends=2){
+  for(let i=0;i<=1;i++){
+   if(ends===2||ends===i)add(1,c,[x,y,z+i],[x+1,y,z+i],[x+.5,y+H,z+i]);
+   add(0,d,[x+i,y,z],[x+i,y,z+1],[x+.5,y+H,z+1],[x+.5,y+H,z])
+  }
+ }
+ function flat(c,...v){add(v.length===4?0:2,c,...v.map(([x,y])=>[x,y,0]))}
+ function tile(x,y,c){face(x,y,0,c)}
+ function half(x,y,i,c){let p=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];p.splice(i,1);flat(c,...p)}
+ function cells(y,row,x=0){row.forEach((c,i)=>{if(c!=null)tile(x+i,y,c)})}
+ function ring(n,cx,cy,palette){
+  const r=n===12?Math.hypot(.5,L):1;
+  const p=i=>[cx+r*Math.cos(i*2*Math.PI/n),cy+r*Math.sin(i*2*Math.PI/n),0];
+  for(let i=0;i<n;i++)add(n===12?3:1,palette[i%palette.length],p(i),p(i+1),[cx,cy,0]);
+ }
+ make({stage,assembly,base,face,side,walls,block,pyramid,roof,flat,tile,half,cells,ring,add});
+ let extent=[0,1,2].map(i=>{let a=tiles.flatMap(t=>t.v.map(p=>p[i]));
+  if(i===1)for(const t of tiles)if(t.shape===CART)a.push(t.v[0][1]-deckHeight);
+  return(Math.min(...a)+Math.max(...a))/2});
+ for(const t of tiles)t.v=t.v.map(p=>p.map((x,i)=>x-extent[i]));
+ models.push({id:models.length,name,theme,level,tint,view,tiles,steps,counts:counts(tiles),flat:tiles.every(t=>t.v.every(p=>p[2]===0))})
+}
+model('彩虹城堡',1,3,'sky',[.48,.27],({stage,block,base,pyramid,roof,face,side})=>{
+ stage('铺好左右两侧的地板，留出城门');
+ for(let x of [0,1,3,4])base(x,0,0,B);
+ stage('搭起城门两侧的墙，盖好平台');
+ for(let x of [0,1,3,4])block(x,0,0,[A,G,Y,G,A][x],B,Y);
+ stage('在门洞后侧补上承重墙');face(2,0,0,B);
+ stage('连接门顶，搭好第二层');
+ for(let x of [1,3,0,4,2])block(x,1,0,[Y,M,B,M,Y][x],x===2?P:O,x===1||x===3?null:G);
+ stage('把中间的主塔加高一层');
+ block(2,2,0,Y,O,R);
+ stage('在两侧走廊上合拢小屋顶');
+ for(let x of [1,3])roof(x,2,0,G,M);
+ stage('合拢左右两座蓝色塔尖');
+ for(let x of [0,4])pyramid(x,2,0,B,P,true);
+ stage('最后装上红色的主塔尖');
+ pyramid(2,3,0,R,O,true)
+});
+model('星际火箭',4,2,'lilac',[.57,.24],({stage,base,walls,add,pyramid})=>{
+ stage('从蓝色底舱开始');base(0,0,0,B);walls(0,0,0,B,A);base(0,1,0,G);
+ stage('叠上金色驾驶舱，方框朝前');walls(0,1,0,Y,O);base(0,2,0,Y);
+ stage('用直角三角片拼两对尾翼');
+ for(let i of [0,1])for(let z of [0,1])add(2,z?R:O,[i,0,z],[i,1,z],[i*3-1,0,z]);
+ stage('让四片长三角在顶端相遇');pyramid(0,2,0,R,M,true)
+});
+model('森林小屋',1,1,'mint',[.68,.39],({stage,base,walls,roof})=>{
+ stage('并排放好两块地板');base(0,0,0,G);base(1,0,0,G);
+ stage('围好两间房，左边装拱门，右边装四格窗');walls(0,0,0,Y,O);walls(1,0,0,A,B);
+ stage('给左侧房间盖上天花板，右侧直接接屋顶');base(0,1,0,Y);
+ stage('搭起红色的尖屋顶');roof(0,1,0,A,R);
+ stage('搭起另一半橙色屋顶');roof(1,1,0,Y,O)
+});
+model('热带小鱼',3,1,'sky',[-.17,.22],({stage,half,tile,cells})=>{
+ stage('拼出鱼身的彩色条纹');cells(0,[Y,O,R],1);cells(1,[Y,O,M],1);
+ stage('用两片三角拼出鱼嘴');half(0,0,0,O);half(0,1,3,R);
+ stage('沿上下边加上鱼鳍');half(2,2,3,A);half(2,-1,0,B);
+ stage('拼出展开的尾巴');half(4,0,1,G);half(4,1,2,A);half(4,0,3,B);half(4,1,0,G);half(5,0,2,A);half(5,1,1,B)
+});
+model('跨海大桥',2,3,'peach',[.55,.34],({stage,block,base,pyramid,add})=>{
+ stage('搭出两座桥墩，中间空出一格');for(let i of [1,3])block(i,0,0,A,B,B);
+ stage('用一块方片连接桥面');base(2,1,0,Y);
+ stage('搭好两边的引桥');
+ for(let z of [0,1])for(let i of [1,4])add(2,G,[i,0,z],[i,1,z],[i===1?0:5,0,z]);
+ stage('在桥墩上各加一层');for(let i of [1,3])block(i,1,0,Y,O,R);
+ stage('装上红色的塔顶');for(let i of [1,3])pyramid(i,2,0,R,M)
+});
+model('彩虹花盘',5,1,'cream',[0,0],({stage,add})=>{
+ const p=i=>[Math.cos(i*Math.PI/6)*Math.hypot(L,.5),Math.sin(i*Math.PI/6)*Math.hypot(L,.5),0];
+ for(let k=0;k<3;k++){
+ stage(['把四片长三角的尖端对齐','沿着圆弧再拼四片','用最后四片围成整圆'][k]);
+ for(let i=4*k;i<4*k+4;i++)add(3,[R,O,Y,G,A,B,P,M,R,O,Y,G][i],p(i),p(i+1),[0,0,0])
+ }
+});
+model('远航帆船',2,2,'sky',[.42,.32],({stage,block,add,base,face})=>{
+ stage('拼出两格宽的船身');block(0,0,0,B,A,A);block(1,0,0,A,B,Y);
+ stage('加上船头和船尾');
+ for(let z of [0,1])for(let i of [0,2])add(2,G,[i,0,z],[i,1,z],[i===0?-1:3,1,z]);
+ stage('用两块方片固定船头和船尾');base(-1,1,0,B);base(2,1,0,B);
+ stage('贴着前沿立起第一层风帆');face(0,1,1,Y);add(2,O,[1,1,1],[2,1,1],[1,2,1]);
+ stage('在帆的背面加上支撑，再拼帆尖');add(2,G,[1,1,1],[1,1,0],[1,2,1]);add(2,R,[0,2,1],[1,2,1],[1,3,1])
+});
+model('蝴蝶仙子',3,2,'lilac',[.11,.19],({stage,half,tile,cells})=>{
+ stage('用三块方片拼出身体');[Y,O,Y].forEach((c,i)=>tile(2,i,c));
+ stage('给蝴蝶加上一对上翅');cells(2,[P,M,null,M,P]);half(0,3,2,R);half(4,3,3,R);
+ stage('从中间向两边拼出翅膀花纹');cells(1,[null,A,null,A]);half(0,1,0,B);half(4,1,1,B);
+ stage('在两边补上对称的下翅');cells(0,[null,P,null,P]);half(0,0,3,M);half(4,0,2,M)
+});
+model('月球基地',4,4,'mint',[.62,.5],({stage,block,base,pyramid,roof})=>{
+ stage('搭好基地中央的大厅');block(1,0,1,G,A,Y);
+ stage('沿四条边向外连接通道');for(let [x,z] of [[1,0],[0,1],[2,1],[1,2]])block(x,0,z,A,B,G);
+ stage('搭建四个角上的休息舱');for(let x of [0,2])for(let z of [0,2])block(x,0,z,Y,O,Y);
+ stage('为休息舱装上小尖顶');for(let x of [0,2])for(let z of [0,2])pyramid(x,1,z,P,B);
+ stage('围好中央瞭望台');block(1,1,1,B,P,A);
+ stage('合拢中央天线塔');pyramid(1,2,1,R,O,true)
+});
+model('海边灯塔',1,2,'peach',[.64,.33],({stage,block,pyramid})=>{
+ stage('搭好蓝色塔基');block(0,0,0,B,A,G);
+ stage('在上面搭红色塔身');block(0,1,0,R,M,O);
+ stage('前装四格窗，后装方框，围出灯室');block(0,2,0,Y,O,Y);
+ stage('装上灯塔顶');pyramid(0,3,0,B,P)
+});
+model('橘子小狐狸',3,1,'cream',[0,.14],({stage,cells,half})=>{
+ stage('拼出狐狸的额头');cells(1,[O,R,R,O]);
+ stage('拼出尖尖的脸颊');half(0,0,0,O);cells(0,[Y,Y],1);half(3,0,1,O);
+ stage('用两片三角形拼鼻尖');half(1,-1,0,P);half(2,-1,1,P);
+ stage('竖起两只耳朵');half(0,2,2,R);half(3,2,3,R)
+});
+model('六角蜂巢',5,3,'mint',[.18,.23],({stage,ring})=>{
+ stage('用六片等边三角拼出中心');ring(6,0,0,[O,Y]);
+ for(let k=0;k<3;k++){
+ stage(['紧挨着中心拼两个六边形','继续围着中心向外拼','补上另一侧的两个六边形'][k]);
+ for(let i=2*k;i<2*k+2;i++){let t=Math.PI/6+i*Math.PI/3;ring(6,sqrt(3)*Math.cos(t),sqrt(3)*Math.sin(t),[[R,O],[A,B],[P,M],[G,A],[M,R],[B,P]][i])}
+ }
+});
+model('太空卫星',4,2,'sky',[.4,.37],({stage,block,face,pyramid})=>{
+ stage('拼好中间的方形机身');block(0,0,0,Y,O,G);
+ stage('在左侧接出太阳能板');face(-1,0,1,B);face(-2,0,1,A);
+ stage('在右侧接出对称的太阳能板');face(1,0,1,B);face(2,0,1,A);
+ stage('在机身上方合拢天线罩');pyramid(0,1,0,R,M)
+});
+model('山谷隧道',2,4,'lilac',[.7,.42],({stage,block,base,roof})=>{
+ for(let z of [1,0]){
+ stage(z?'先搭好入口两侧的墙体':'向后延伸两侧的墙体');
+ for(let x of [0,2])block(x,0,z,z?G:B,A,null);
+ stage('连接'+(z?'前':'后')+'半段隧道的顶板');base(1,1,z,Y);
+ }
+ stage('在左右两侧搭起斜屋顶');
+ for(let x of [0,2])for(let z of [1,0])roof(x,1,z,Y,O,z);
+ stage('加高隧道中央的两格');for(let z of [1,0])block(1,1,z,B,P,G);
+ stage('封上中间的红色长屋顶');for(let z of [1,0])roof(1,2,z,Y,R,z)
+});
+model('旋转风车',5,2,'peach',[.1,.12],({stage,flat})=>{
+ stage('拼出方形的风车轴心');flat(Y,[0,0],[1,0],[1,1],[0,1]);
+ for(let i=0;i<4;i++){
+ stage('拼接第'+(i+1)+'片叶子');
+ const rot=([x,y])=>{for(let k=0;k<i;k++)[x,y]=[1-y,x];return[x,y]};
+ flat([B,R,G,P][i],...[[0,1],[1,1],[1,2],[0,2]].map(rot));
+ flat([A,O,Y,M][i],...[[1,1],[2,2],[1,2]].map(rot));
+ flat([A,O,Y,M][i],...[[0,2],[1,2],[1,3]].map(rot))
+ }
+});
+model('云端宫殿',1,4,'sky',[.55,.36],({stage,block,pyramid,base})=>{
+ stage('摆出三乘三的地板');for(let x=0;x<3;x++)for(let z=0;z<3;z++)base(x,0,z,G);
+ stage('围好左右两排塔基');for(let x of [0,2])for(let z=0;z<3;z++)block(x,0,z,A,B,Y);
+ stage('填好中央大厅，留出大门');for(let z of [0,1])block(1,0,z,Y,O,A);base(1,1,2,B);
+ stage('在四角搭起第二层');for(let x of [0,2])for(let z of [0,2])block(x,1,z,Y,O,G);
+ stage('为四座角楼装上粉色尖顶');for(let x of [0,2])for(let z of [0,2])pyramid(x,2,z,M,P,true);
+ stage('搭建中央塔楼');for(let i=1;i<4;i++)block(1,i,1,i===2?R:A,B,Y);
+ stage('合上金色塔顶');pyramid(1,4,1,Y,O,true)
+});
+model('小小恐龙',3,3,'mint',[-.12,.18],({stage,half,cells,tile})=>{
+ stage('拼出长长的身体');cells(1,[G,A,G,G],1);cells(2,[A,G,G,A],1);
+ stage('向下拼两条腿');tile(1,0,B);tile(4,0,B);
+ stage('向左伸出尾巴');half(0,1,3,G);
+ stage('加上脖子和脑袋');tile(4,3,G);cells(4,[Y,G],4);
+ stage('沿着后背拼出三块背鳍');for(let x=1;x<4;x++)half(x,3,3,[O,R,Y][x-1])
+});
+model('星际空间站',4,4,'cream',[.52,.47],({stage,base,block,pyramid})=>{
+ stage('搭出中央控制室');block(0,0,0,Y,O,R);
+ stage('向四面伸出方形通道');for(let [x,z] of [[1,0],[0,1],[-1,0],[0,-1]])block(x,0,z,B,A,G);
+ stage('连接四个停靠舱');for(let [x,z] of [[2,0],[0,2],[-2,0],[0,-2]])block(x,0,z,G,A,G);
+ stage('给每个停靠舱加上橙色尖顶');for(let [x,z] of [[2,0],[0,2],[-2,0],[0,-2]])pyramid(x,1,z,O,Y);
+ stage('叠起控制塔');block(0,1,0,P,B,M);
+ stage('装上红色塔尖');pyramid(0,2,0,R,O,true)
+});
+model('水晶星球',5,3,'lilac',[.3,.34],({stage,add})=>{
+ const r=1/(2*Math.sin(Math.PI/5)),y=.5*Math.sqrt(1-4*r*r*Math.sin(Math.PI/10)**2);
+ // Tilt onto the first triangular face so the body does not balance on a vertex.
+ const a=Math.atan2(Math.sqrt(1-r*r),r*Math.cos(Math.PI/5));
+ const rest=(x,h,z)=>[x,h*Math.cos(a)-z*Math.sin(a),h*Math.sin(a)+z*Math.cos(a)];
+ const v=(k,s)=>rest(r*Math.sin((k-1)*Math.PI/5),s*y,r*Math.cos((k-1)*Math.PI/5));
+ const pole=s=>rest(0,s*(y+Math.sqrt(1-r*r)),0);
+ stage('先放平一片，再接上四片围成小碗');
+ for(let i=0;i<10;i+=2)add(1,[B,P,A,B,G][i/2],v(i,-1),v(i+2,-1),pole(-1));
+ stage('沿碗口的每条边向上接一片');
+ for(let i=0;i<10;i+=2)add(1,[A,M,G,A,P][i/2],v(i,-1),v(i+2,-1),v(i+1,1));
+ stage('用倒三角补齐中间一圈');
+ for(let i=1;i<11;i+=2)add(1,[Y,R,O,Y,R][(i-1)/2],v(i,1),v(i+2,1),v(i+1,-1));
+ stage('用五片等边三角合上球顶');
+ for(let i=1;i<11;i+=2)add(1,[R,O,Y,M,O][(i-1)/2],v(i,1),v(i+2,1),pole(1))
+});
+model('海港小镇',1,4,'peach',[.65,.33],({stage,block,pyramid,roof,base,add})=>{
+ stage('并排搭好码头边的三间小屋');for(let i=0;i<3;i++)block(i,0,0,[A,G,Y][i],B,null);
+ stage('在右侧搭起灯塔的底层');block(3,0,0,B,P,A);
+ stage('把灯塔加高两层');block(3,1,0,R,M,O);block(3,2,0,Y,O,R);
+ stage('合拢灯塔上方的长三角');pyramid(3,3,0,B,P,true);
+ stage('给三间小屋搭起尖屋顶');for(let i=0;i<3;i++)roof(i,1,0,[Y,A,G][i],[R,O,M][i]);
+ stage('向前铺出两格长的码头');for(let z of [1,2])base(2,0,z,B);
+ stage('在码头旁搭出小船的船身');block(1,0,2,A,G,Y);
+ stage('用直角三角片拼出船头');for(let z of [2,3])add(2,O,[1,0,z],[1,1,z],[0,1,z]);
+ stage('在斜边上补好船头甲板');base(0,1,2,O);
+ stage('接上船舱的顶篷');pyramid(1,1,2,R,O)
+});
+
+// Advanced builds. Keep IDs stable so earlier bookmarks and inventories still work.
+model('彩虹摩天轮',5,4,'sky',[.46,.23],({stage,block,add,base})=>{
+ const cy=1+L, r=Math.hypot(.5,L);
+ const u=(i,z)=>[r*Math.sin((i-.5)*Math.PI/6),cy-r*Math.cos((i-.5)*Math.PI/6),z];
+ const rainbow=[R,O,Y,G,A,B,P,M,R,O,Y,G];
+ stage('拼出方形轮座');block(-.5,0,0,P,B,Y);
+ stage('向左右铺开两块底板');base(-1.5,0,0,A);base(.5,0,0,A);
+ stage('前后各放两块三角片撑住轮座');
+ for(const z of [0,1])for(const k of [-1,1])add(2,A,[.5*k,0,z],[1.5*k,0,z],[.5*k,1,z]);
+ for(let j=0;j<3;j++){
+  stage(['在桌上拼出后轮盘的前四片','再接四片，尖端对齐圆心','拼齐后轮盘，请大人扶住竖起'][j]);
+  for(let i=j*4;i<j*4+4;i++)add(3,rainbow[i],u(i,0),u(i+1,0),[0,cy,0]);
+ }
+ for(const k of [1,-1]){
+  stage(k===1?'从轮座沿右边接上方形轮圈':'沿左边向上合拢轮圈');
+  for(let i=1;i<=(k===1?6:5);i++)add(0,rainbow[(k*i+12)%12],u(k*i,0),u(k*i+1,0),u(k*i+1,1),u(k*i,1));
+ }
+ for(let j=0;j<3;j++){
+  stage(['在前面从下往上装入四片','顺着轮圈补上四片长三角','合拢彩色前轮盘'][j]);
+  for(let i=j*4;i<j*4+4;i++)add(3,rainbow[i],u(i,1),u(i+1,1),[0,cy,1]);
+ }
+ for(let i of [2,10,4,8,6]){
+  stage(i===6?'拼好最上方的绿色尖顶':'在'+(i<6?'右':'左')+(i===2||i===10?'下':'上')+'方拼起一个小尖顶');
+  const q=[u(i,0),u(i+1,0),u(i+1,1),u(i,1)],t=i*Math.PI/6;
+  const a=[(L+Math.SQRT1_2)*Math.sin(t),cy-(L+Math.SQRT1_2)*Math.cos(t),.5];
+  for(let j=0;j<4;j++)add(1,[R,O,G,M,B][i/2-1],q[j],q[(j+1)%4],a);
+ }
+});
+model('星海邮轮',2,4,'peach',[.68,.38],({stage,add,base,block,face,side,pyramid})=>{
+ stage('船底铺成两排，每排六片');for(let x=0;x<6;x++)for(let z=0;z<2;z++)base(x,0,z,B);
+ for(let x of [0,2,4]){
+  stage(['先围起船头的两格船舷','再围起中段的船舷','把尾部船舷和船尾封好'][x/2]);
+  for(let i of [x,x+1]){for(let z of [0,2])face(i,0,z,i%2?A:B);for(let z of [0,1])side(i,0,z,G)}
+  if(x===4)for(let z of [0,1])side(6,0,z,B)
+ }
+ stage('从船头起铺满甲板');for(let x=0;x<6;x++)for(let z of [0,1])base(x,1,z,G);
+ stage('用直角三角片向外挑出船头和船尾');
+ for(let i of [0,6])for(let z of [0,1,2])add(2,A,[i,0,z],[i,1,z],[i?7:-1,1,z]);
+ stage('在船头和船尾上方补齐甲板');for(let i of [-1,6])for(let z of [0,1])base(i,1,z,A);
+ for(let x of [1,2,3,4]){
+  stage('从前向后拼好第'+x+'排客舱');
+  for(let z of [0,1])block(x,1,z,x%2?Y:O,M,Y)
+ }
+ stage('拼出二层驾驶室');for(let z of [0,1])block(1,2,z,A,B,z?B:null);
+ stage('给驾驶室装上信号灯');for(let z of [0,1])pyramid(1,3,z,R,O);
+ stage('在后排竖起两根烟囱');for(let x of [3,4])block(x,2,0,x===3?R:P,M,null);
+ stage('给烟囱各加一个彩色顶盖');for(let x of [3,4])pyramid(x,3,0,Y,R);
+});
+model('魔法学院',1,4,'lilac',[.54,.32],({stage,block,base,pyramid,roof,face})=>{
+ stage('两边各铺三格，正中留出校门');for(let x of [0,1,2,4,5,6])base(x,0,0,A);
+ for(let x of [0,4]){
+  stage(x?'围好东侧教室':'围好西侧教室');for(let i=0;i<3;i++)block(x+i,0,0,[G,B,A][i],B,Y)
+ }
+ stage('先在门楼后侧立起支撑片');face(3,0,0,B);
+ stage('连接门顶，搭好中央门楼');block(3,1,0,Y,O,M);
+ for(let x of [0,4]){
+  stage(x?'搭起东侧二层':'搭起西侧二层');for(let i=0;i<3;i++)block(x+i,1,0,[Y,O,Y][i],R,(x+i===0||x+i===6)?G:null)
+ }
+ stage('在两侧最外面各加一层');for(let x of [0,6])block(x,2,0,M,P,B);
+ stage('把中央门楼加高两层');for(let y=2;y<4;y++)block(3,y,0,y===2?B:Y,P,G);
+ stage('合上四间教室的尖屋顶');for(let x of [1,2,4,5])roof(x,2,0,A,B);
+ stage('在校门两边拼出前院的地板');for(let x of [0,1,5,6])base(x,0,1,G);
+ for(let x of [0,5]){
+  stage(x?'在东侧前院搭起两间小屋':'在西侧前院搭起两间小屋');
+  for(let k of [x,x+1])block(k,0,1,Y,O,k===0||k===6?A:null)
+ }
+ stage('在前院两端竖起小塔');for(let x of [0,6])block(x,1,1,G,A,null);
+ stage('给两间小屋装上粉色顶篷');for(let x of [1,5])pyramid(x,1,1,M,R);
+ stage('合拢前院两座小塔的屋顶');for(let x of [0,6])pyramid(x,2,1,P,B);
+ stage('立起左右的红色尖塔');for(let x of [0,6])pyramid(x,3,0,R,M,true);
+ stage('最后在主楼顶部合拢金色塔尖');pyramid(3,4,0,Y,O,true)
+});
+model('火星发射场',4,4,'cream',[.65,.25],({stage,add,base,block,pyramid})=>{
+ stage('用两排方片铺好发射台');for(let x=0;x<5;x++)for(let z of [0,1])base(x,0,z,B);
+ stage('在前排中间搭好主发动机');block(2,0,1,R,O,Y);
+ stage('两边各加一座助推器底舱');for(let x of [1,3])block(x,0,1,A,B,A);
+ stage('装三片尾翼，左后方留给发射架');for(let i of [1,4])for(let z of (i===1?[2]:[1,2]))add(2,R,[i,0,z],[i,1,z],[i===1?0:5,0,z]);
+ stage('搭好三个燃料舱');for(let x of [1,2,3])block(x,1,1,x===2?B:Y,O,x===2?G:null);
+ stage('给两个助推器装上红色尖顶');for(let x of [1,3])pyramid(x,2,1,R,M);
+ stage('向上拼两层主舱');block(2,2,1,G,A,B);block(2,3,1,A,B,Y);
+ stage('装上金色的驾驶舱');block(2,4,1,Y,O,R);
+ stage('请大人扶住主舱，合上火箭头');pyramid(2,5,1,R,M,true);
+ for(let i=0;i<2;i++){
+  stage(i?'再把左后方的发射架加高两格':'在左后方搭起两层发射架');
+  for(let j of [0,1])block(0,2*i+j,0,j?P:B,A,G)
+ }
+ stage('在连接舱下面立起落地支柱');for(let y=0;y<3;y++)block(1,y,0,A,B,G);
+ stage('在发射架顶搭出连接舱');block(1,3,0,O,Y,Y);
+ stage('让连接舱和火箭背面相接');block(2,3,0,O,R,Y);
+ stage('在发射架顶装一盏指示灯');pyramid(0,4,0,G,A)
+});
+model('水晶海龟',3,3,'mint',[.83,.61],({stage,add,block})=>{
+ const v=(i,y)=>[Math.sin((i-.5)*Math.PI/3),y,Math.cos((i-.5)*Math.PI/3)];
+ const band=[Y,G,A,B,P,G];
+ stage('用六片等边三角铺出六边形龟腹');
+ for(let i=0;i<6;i++)add(1,band[i],v(i,0),v(i+1,0),[0,0,0]);
+ stage('沿着六条边竖起龟壳');for(let i=0;i<6;i++)add(0,band[i],v(i,0),v(i+1,0),v(i+1,1),v(i,1));
+ stage('在黄色那边接上方形脑袋');block(-.5,0,H,G,A,G);
+ for(let i of [1,5,2,4]){
+  stage('用方片和三角片接出'+(i<3?'右':'左')+(i===1||i===5?'前':'后')+'鳍');
+  const a=v(i,0),b=v(i+1,0),ext=p=>[p[0]+Math.sin(i*Math.PI/3),0,p[2]+Math.cos(i*Math.PI/3)];
+  const q=ext(a),r=ext(b);add(0,A,a,b,r,q);add(1,G,q,r,[q[0]+H*Math.sin(i*Math.PI/3)+(r[0]-q[0])/2,0,q[2]+H*Math.cos(i*Math.PI/3)+(r[2]-q[2])/2])
+ }
+ stage('在后面加上三角尾巴');add(1,Y,v(3,0),v(4,0),[0,0,-2*H]);
+ for(let k of [0,3]){
+  stage(k?'补齐另一半，合拢拱形龟背':'用三块长三角围起半边龟背');
+  for(let i=k;i<k+3;i++)add(3,[G,A,B,G,A,B][i],v(i,1),v(i+1,1),[0,1+sqrt(L*L-.75),0])
+ }
+});
+model('云中廊桥',2,4,'sky',[.47,.32],({stage,base,block,pyramid,add,roof})=>{
+ stage('摆好四个桥墩，彼此隔一格');for(let x of [0,2,4,6])base(x,0,0,B);
+ stage('搭起两头的桥墩');for(let x of [0,6])block(x,0,0,A,B,G);
+ stage('再搭中间的两座桥墩');for(let x of [2,4])block(x,0,0,G,A,Y);
+ stage('用三块方片连通桥面');for(let x of [1,3,5])base(x,1,0,Y);
+ stage('在两头用直角三角片拼斜坡边');for(let x of [0,7])for(let z of [0,1])add(2,G,[x,0,z],[x,1,z],[x===0?-1:8,0,z]);
+ for(let x of [0,2,4]){
+  stage('围起廊桥的第'+(1+x/2)+'段');for(let i of [x,x+1])block(i,1,0,i%2?A:Y,O,i%2?null:B)
+ }
+ stage('围好最后一格，封住廊桥');block(6,1,0,Y,O,B);
+ stage('中间两根桥墩上各加一层');for(let x of [2,4])block(x,2,0,O,R,M);
+ stage('合拢走廊的三段屋顶');for(let x of [1,3,5])roof(x,2,0,Y,P);
+ stage('在两头搭起小亭顶');for(let x of [0,6])pyramid(x,2,0,M,P);
+ stage('合上中间两座红尖塔');for(let x of [2,4])pyramid(x,3,0,R,O,true)
+});
+model('六角雪花塔',1,4,'lilac',[.34,.42],({stage,add})=>{
+ const v=(i,y)=>[Math.sin((i-.5)*Math.PI/3),y,Math.cos((i-.5)*Math.PI/3)];
+ function disk(y){for(let i=0;i<6;i++)add(1,i%2?A:B,v(i,y),v(i+1,y),[0,y,0])}
+ function wall(y){for(let i=0;i<6;i++)add(0,[B,G,Y,M][y],v(i,y),v(i+1,y),v(i+1,y+1),v(i,y+1))}
+ stage('先用六片等边三角拼好中心');disk(0);
+ stage('围起最下面的一层，封上六角平台');wall(0);disk(1);
+ for(let i=0;i<6;i++){
+  stage('搭出第'+(i+1)+'间方形侧厅，装上小尖顶');
+  const a=v(i,0),b=v(i+1,0),ext=p=>[p[0]+Math.sin(i*Math.PI/3),0,p[2]+Math.cos(i*Math.PI/3)];
+  const floor=[a,b,ext(b),ext(a)],ceil=floor.map(([x,y,z])=>[x,1,z]);
+  add(0,B,...floor);
+  for(let j=1;j<4;j++)add(0,i%2?A:P,floor[j],floor[(j+1)%4],ceil[(j+1)%4],ceil[j]);
+  // Attach the roof directly to the four wall rims.
+  const top=[(H+.5)*Math.sin(i*Math.PI/3),1+Math.SQRT1_2,(H+.5)*Math.cos(i*Math.PI/3)];
+  for(let j=0;j<4;j++)add(1,i%2?M:B,ceil[j],ceil[(j+1)%4],top)
+ }
+ for(let i=1;i<=3;i++){stage('搭起中心塔第'+(i+1)+'层，盖好平台');wall(i);disk(i+1)}
+ stage('让六片长三角在塔顶相遇');
+ for(let i=0;i<6;i++)add(3,i%2?B:P,v(i,4),v(i+1,4),[0,4+sqrt(L*L-.75),0])
+});
+model('森林迷宫',5,4,'mint',[.36,.76],({stage,base,face,side,block,pyramid})=>{
+ for(let z=0;z<6;z+=2){
+  stage('铺好第'+(z/2+1)+'组地板，两排各六片');
+  for(let k of [z,z+1])for(let x=0;x<6;x++)base(x,0,k,[A,G,B][(x+k)%3])
+ }
+ stage('围起前后外墙，留出左前和右后的缺口');
+ for(let i=0;i<5;i++){face(i+1,0,6,Y);face(i,0,0,O)}
+ stage('沿左右两侧各搭一排墙');for(let z=0;z<6;z++){side(0,0,z,B);side(6,0,z,A)}
+ for(let i=1;i<6;i++){
+  stage('从入口数第'+i+'道横墙，留出转弯的缺口');
+  for(let x=0;x<6;x++)if(x!==[0,4,1,5,2,0][i])face(x,0,6-i,i%2?G:M)
+ }
+ stage('入口左侧搭起一座指路塔');block(-1,0,5,Y,O,R);pyramid(-1,1,5,R,M);
+ stage('出口右侧装上蓝色尖顶塔');block(6,0,0,Y,O,B);pyramid(6,1,0,B,P,true)
+});
+
+// A digit denotes a load-bearing column of unit bays. Bays share partitions.
+// Doorways omit only the front/back walls; their slab rests on both side walls.
+levels.push('传奇');
+function complex(name,theme,view,rows,doors,finish,paintWall,prompt){
+ const w=rows[0].length,d=rows.length,height=(x,z)=>Number(rows[z]?.[x])||0;
+ const cells=rows.flatMap((r,z)=>Array.from(r,(n,x)=>({x,z,h:+n})).filter(c=>c.h));
+ model(name,theme,5,'sky',view,tools=>{
+  const {stage,base,side,face,add,pyramid,roof}=tools;
+  const gate=(x,y,z)=>doors.some(([a,b,c])=>x===a&&z===b&&y<(c||1));
+  const floorNames=['底座','二层','三层','四层','五层','六层','七层'];
+  const zone=group=>{
+   const lo=group[0].z+1,hi=group.at(-1).z+1;
+   return lo===hi?'第 '+lo+' 排':'第 '+lo+'–'+hi+' 排';
+  };
+  function groups(list,size,cb){for(let i=0;i<list.length;i+=size)cb(list.slice(i,i+size))}
+  groups(cells,12,g=>{
+   stage('由后向前铺底板 · '+zone(g));for(const {x,z} of g)base(x,0,z,(x+z)%2?B:A)
+  });
+  for(let y=0;y<Math.max(...cells.map(c=>c.h));y++){
+   const layer=cells.filter(c=>c.h>y);
+   groups(layer,4,g=>{
+    const open=g.some(({x,z})=>gate(x,y,z));
+    stage((open?'留下通道，先立两侧支撑':'搭起'+floorNames[y]+'的承重墙')+' · '+zone(g));
+    for(const {x,z,h} of g){
+     const [main,accent]=paintWall(x,y,z,h);
+     side(x,y,z,accent);
+     if(!gate(x,y,z))face(x,y,z,main);
+     side(x+1,y,z,accent);
+     if(!gate(x,y,z))face(x,y,z+1,main)
+    }
+   });
+   groups(layer,12,g=>{
+    stage('封好'+floorNames[y]+'平台 · '+zone(g));
+    for(const {x,z,h} of g)base(x,y+1,z,paintWall(x,y,z,h)[0])
+   })
+  }
+  function caps(label,items){
+   if(!items.length)return;
+   stage(label);
+   for(const [x,z,c,k=c,kind=0] of items){
+    const y=height(x,z);if(!y)throw Error(name+' missing roof support '+[x,z]);
+    if(kind===2)roof(x,y,z,c,k);else pyramid(x,y,z,c,k,!!kind)
+   }
+  }
+  function brace(x,z,dir,c){
+   for(let i of [z,z+1])add(2,c,[x,0,i],[x,1,i],[x+dir,0,i])
+  }
+  finish({...tools,caps,brace,height})
+ });
+ const m=models.at(-1);
+ // An enclosed roof can fasten directly to the four walls. Leave out its
+ // lid when a neighboring tower or roof would crowd the joint.
+ const slots=new Map(),omit=new Set();
+ const edgeKey=(v,w)=>[v,w].map(p=>p.map(n=>Math.round(10000*n)).join()).sort().join('/');
+ const edges=t=>t.v.map((p,i)=>edgeKey(p,t.v[(i+1)%t.v.length]));
+ for(const t of m.tiles)for(const e of edges(t)){if(!slots.has(e))slots.set(e,[]);slots.get(e).push(t)}
+ const lids=[];
+ for(const t of m.tiles){
+  if(t.shape!==0||!t.v.every(v=>v[1]===t.v[0][1]))continue;
+  const y=t.v[0][1],x=t.v[0][0],z=t.v[0][2];
+  // A roof has inward-sloping facets, each of which shares an edge with the lid.
+  const covered=edges(t).every(e=>slots.get(e).some(n=>n!==t&&n.v.some(p=>p[1]>y+.1&&p[0]>x+.1&&p[0]<x+.9&&p[2]>=z-.01&&p[2]<=z+1.01)));
+  if(covered)lids.push(t)
+ }
+ for(const t of lids){
+  if(edges(t).some(e=>slots.get(e).filter(n=>!omit.has(n)).length>4))omit.add(t)
+ }
+ m.tiles=m.tiles.filter(t=>!omit.has(t));m.counts=counts(m.tiles);
+ m.steps=m.steps.map((label,i)=>({label,i:i+1})).filter(o=>m.tiles.some(t=>t.step===o.i)).map(({label,i},k)=>{
+  for(const t of m.tiles)if(t.step===i)t.step=k+1;
+  return label
+ });
+ m.tip=prompt;m.layout=rows;m.doors=doors
+}
+complex('星穹王城',1,[.32,.268],[
+ '00011411000',
+ '03043634030',
+ '02222322220',
+ '02000000020',
+ '03112221130'
+],[[5,4],[5,2]],({caps,stage,brace})=>{
+ stage('给外塔底部加上四组斜撑');for(let z of [1,4]){brace(1,z,-1,A);brace(10,z,1,A)}
+ caps('合拢后殿的两座蓝色小塔',[[3,0,B,P],[7,0,B,P]]);
+ caps('竖起后方两座玫红色的塔尖',[[1,1,M,R,1],[9,1,M,R,1]]);
+ caps('给主楼两侧加上蓝色尖塔',[[3,1,B,A,1],[7,1,B,A,1]]);
+ caps('给内院走廊装上翡翠色屋顶',[[2,2,G,A,2],[8,2,G,A,2]]);
+ caps('搭建金色门楼和两座角亭',[[5,2,Y,O],[3,2,Y,O],[7,2,Y,O]]);
+ caps('在前庭两侧合拢蓝色尖塔',[[1,4,B,P,1],[9,4,B,P,1]]);
+ caps('拼出两侧低墙的彩色尖顶',[[2,4,G,A],[8,4,G,A],[3,4,Y,O],[7,4,Y,O]]);
+ caps('在门洞两侧立起红色尖塔',[[4,4,R,M,1],[6,4,R,M,1]]);
+ caps('请大人扶住主楼，合拢最高的金顶',[[5,1,Y,O,1]]);
+},(x,y,z,h)=>{
+ if(x===5&&z===1)return [[B,A,Y,M,B,Y][y],[P,B,O,R,P,O][y]];
+ if(z===4&&x===5)return [Y,O];
+ if((x===1||x===9)&&(z===1||z===4))return [[A,Y,M][y],[B,O,R][y]];
+ if(z===4&&Math.abs(x-5)===1)return [[P,Y][y],[B,O][y]];
+ return [[B,A,Y,M][y]===B?((x+z)%2?A:B):[A,(x+z)%2?G:Y,(x+z)%2?O:M,Y][y],[P,B,R,O][y]]
+},'从后排开始，左右同步加高。门洞顶板两边都要吸牢。塔尖下留空的格子直接沿四面墙收顶，主塔封顶时请大人扶稳。');
+complex('远征号星舰',4,[.74,.52],[
+ '00302020300',
+ '00112321100',
+ '01112321110',
+ '11112221111',
+ '00011211000',
+ '00001210000',
+ '00000100000'
+],[],({stage,brace,caps})=>{
+ stage('在主翼两边加装直角翼梢');brace(0,3,-1,A);brace(11,3,1,A);
+ caps('在船尾加装两座推进塔',[[2,0,M,R,1],[8,0,M,R,1]]);
+ caps('立起两侧的信号灯',[[4,0,Y,O],[6,0,Y,O]]);
+ caps('合拢导航舱和驾驶舱',[[5,1,B,P],[5,2,B,P],[5,4,A,B]]);
+ caps('用斜顶覆盖机翼两端',[[1,2,Y,O,2],[9,2,Y,O,2]]);
+ caps('点亮舰首的橙色标灯',[[5,6,O,Y]])
+},(x,y,z)=>[Math.abs(x-5)>2?[B,A,P][y]:[A,Y,R][y],y?O:B],'左右机翼直接铺在地面上，先围好低矮的机身，再加装推进塔。不能拿着机头提起整艘星舰。');
+complex('彩虹剑龙',3,[.45,.31],[
+ '003003000',
+ '123333341',
+ '003003000'
+],[],({caps,stage,brace})=>{
+ caps('从尾巴开始合拢三片小背棘',[[0,1,Y,O],[1,1,O,R],[2,1,R,M]]);
+ caps('用长三角搭起两块大背棘',[[3,1,R,O,1],[4,1,Y,O,1]]);
+ caps('让背棘沿脊柱逐渐变小',[[5,1,R,M],[6,1,O,Y]]);
+ caps('在头顶合拢小小的冠',[[7,1,G,A]]);
+},(x,y,z)=>[z===1?[G,A,G,Y][y]:[B,A,G][y],z===1?G:B],'用落地的腹部支撑背棘，四条腿向两侧展开。头部靠着肩部逐层搭起。');
+complex('极光邮轮',2,[.82,.34],[
+ '111111111','122223221','123333221','111111111'
+],[],({add,stage,base,caps})=>{
+ stage('给船首和船尾加上三角斜撑');for(let x of [0,9])for(let z=0;z<=4;z++)add(2,B,[x,0,z],[x,1,z],[x===0?-1:10,1,z]);
+ stage('在斜撑上铺好首尾甲板');for(let x of [-1,9])for(let z=0;z<4;z++)base(x,1,z,A);
+ caps('搭起两根红色烟囱顶',[[3,2,R,M,1],[5,2,R,M,1]]);
+ caps('为指挥舱盖上斜顶',[[5,1,Y,O,2],[2,2,A,B,2]]);
+ caps('搭起船尾的两座小亭',[[7,1,M,R],[7,2,M,R]]);
+},(x,y,z)=>[[x%3?B:A,x%2?O:Y,A][y],[P,O,B][y]],'甲板下每格都有竖墙。先安装船头和船尾的三角支撑，再盖上对应的甲板。');
+complex('星轨列车',2,[.6,.38],[
+ '22202220321','22212221321'
+],[],({caps,brace,stage})=>{
+ stage('在前端底部拼出三角排障板');for(let z of [0,1])brace(11,z,1,R);
+ for(let x of [0,4])caps('给第'+(x?2:1)+'节车厢盖上彩色车顶', [x,x+1,x+2].map(i=>[i,0,Y,x?B:R,2]));
+ caps('在驾驶室上装好信号灯',[[8,0,Y,O],[8,1,Y,O]]);
+ caps('立起车头上的双烟囱',[[9,0,R,M,1],[9,1,R,M,1]])
+},(x,y,z)=>[[x<=2?B:x<=6?G:R,x%2?Y:A,B][y],y?O:P],'每节车厢都是落地的双排箱体。先铺好连接格，最后装上车头的烟囱。');
+complex('银河观测站',4,[.67,.48],[
+ '0031300','0011100','3123213','1135311','3123213','0011100','0031300'
+],[],({caps})=>{
+ caps('在后方建起一对观测台',[[2,0,M,R,1],[4,0,M,R,1]]);
+ caps('左右各搭起一组蓝色天线',[[0,2,B,A,1],[0,4,B,A,1],[6,2,B,A,1],[6,4,B,A,1]]);
+ caps('合拢前方两座金色探测塔',[[2,6,Y,O,1],[4,6,Y,O,1]]);
+ caps('在中心控制室四角装上反射罩',[[2,2,P,B],[4,2,P,B],[2,4,P,B],[4,4,P,B]]);
+ caps('合上正中心的通讯塔尖',[[3,3,M,R,1]])
+},(x,y,z)=>[[B,A,Y,G,P][y],[P,B,O,A,M][y]],'先从中央的十字形支撑向四面展开，再对称地搭外围观测台。每层都要先封顶再向上加高。');
+complex('雾海长桥',2,[.53,.32],[
+ '22323232322','22121212122'
+],[[1,0],[3,0],[5,0],[7,0],[9,0],[1,1],[3,1],[5,1],[7,1],[9,1]],({stage,brace,caps})=>{
+ stage('给桥头补上三角斜撑');for(let z of [0,1]){brace(0,z,-1,A);brace(11,z,1,A)}
+ caps('在主墩上拼出四座高塔', [2,4,6,8].map(x=>[x,0,R,M,1]));
+ caps('给桥两端搭起凉亭',[[0,1,Y,O],[10,1,Y,O]]);
+ caps('沿桥面合拢三座低矮屋顶', [3,5,7].map(x=>[x,0,A,B,2]));
+},(x,y,z)=>[[B,x%2?G:Y,A][y],[A,B,P][y]],'先立六组桥墩，桥洞宽度固定为一格。每座尖塔正下方都有落地桥墩，别把塔移到桥洞上方。');
+complex('琉璃宝塔',1,[.58,.32],[
+ '21212','13431','24642','13431','21212'
+],[],({caps})=>{
+ caps('先合拢底层四角的金顶',[[0,0,Y,O],[4,0,Y,O],[0,4,Y,O],[4,4,Y,O]]);
+ caps('沿第二圈拼出宝蓝色小屋顶',[[0,2,B,P],[4,2,B,P],[2,0,B,P],[2,4,B,P]]);
+ caps('再给四座角楼装上红色屋顶',[[1,1,R,M],[3,1,R,M],[1,3,R,M],[3,3,R,M]]);
+ caps('拼好主楼四周的青色屋顶',[[1,2,G,A],[3,2,G,A],[2,1,G,A],[2,3,G,A]]);
+ caps('请大人托住塔身，装好金顶',[[2,2,Y,O,1]])
+},(x,y,z)=>[[R,Y,A,O,R,Y][y],[M,O,B,R,M,O][y]],'四面逐层收窄。先完成整层围墙和平台，再向上叠一层。最后两层建议由大人搭建。');
+models[20].tip='这是静态造型，不转动。先在桌面平拼轮盘，再由大人扶起，轮圈闭合之前不要松手。吸力不足时可将轮盘平放展示。';
+models[18].tip='让一个三角面平放在桌面上。拼下半球时用手托住边缘，最后几片由大人帮忙合上。';
+
+// Dimensions follow the small square. The last two straight edges of a sector
+// meet at v[0]. Its arc is drawn in the local basis, with no straight chord.
+function facade(add){
+ return {
+  panel:(type,col,x,y,z,h=1)=>add(type,col,[x,y,z],[x+1,y,z],[x+1,y+h,z],[x,y+h,z]),
+  wing:(col,x,z,dir)=>add(SECTOR,col,[x,0,z],[x+dir,0,z],[x,1,z]),
+  split:(x,z,col,alt)=>{
+   add(2,col,[x,0,z],[x+1,0,z],[x,0,z+1]);
+   add(2,alt,[x+1,0,z+1],[x+1,0,z],[x,0,z+1])
+  },
+  flower:(x,z,dir,cols)=>{
+   const p=i=>[x+.5+Math.sin((i-.5)*Math.PI/3),0,z+dir*(H-Math.cos((i-.5)*Math.PI/3))];
+   for(let i=0;i<6;i++)add(1,cols[i%cols.length],p(i),p(i+1),[x+.5,0,z+dir*H]);
+  }
+ }
+}
+model('晶彩星宫',1,5,'sky',[.29,.292],({stage,add,side,base,face,pyramid})=>{
+ const {panel,wing,split,flower}=facade(add);
+ // Every tower has side walls continuing to the ground. Openings are on
+ // outer walls, never used as horizontal slabs.
+ const rows=['030464030','011131110','010000010','021222120'];
+ const height=(x,z)=>Number(rows[z]?.[x])||0;
+ const bays=rows.flatMap((r,z)=>Array.from(r,(n,x)=>({x,z,h:+n})).filter(q=>q.h));
+ for(let z=0;z<4;z++){
+  stage(['拼后排五座塔的双色底板','连接七格大厅的地板','在左右两边延伸回廊','拼好七格前厅底板'][z]);
+  for(let q of bays.filter(q=>q.z===z))split(q.x,z,B,A)
+ }
+ const tall=(x,z)=>z===0||z===3&&x!==4&&x!==2&&x!==6;
+ const cap=(x,z)=>tall(x,z)||z===1&&[2,4,6].includes(x)||z===3;
+ function windowAt(x,y,z,h){
+  const dx=Math.abs(4-x);
+  if(z===3){
+   if(x===4)return y?[CROSS,Y]:[ARCH,O];
+   if(dx===1)return y?[FRAME,M]:[ARCH,B];
+   if(dx===2)return [LINK,G];
+   return y?[CROSS,Y]:[FRAME,A]
+  }
+  if(z===2)return [FRAME,P];
+  if(z===1){
+   if(!y&&dx===0)return [FRAME,Y];
+   if(!dx&&y===2)return [CROSS,A];
+   if(dx===2)return [LINK,Y];
+   if(dx===1)return [FRAME,G]
+  }
+  if(z===0){
+   if(y===h-1)return dx===3?[FRAME,M]:dx===1?[CROSS,A]:[FRAME,Y];
+   if(y===h-2)return [0,dx===3?Y:dx===1?M:B];
+   if(!dx&&y===3)return [0,P]
+  }
+  return [0,[A,G,Y,O,M,Y][y]]
+ }
+ for(let y=0;y<6;y++){
+  const layer=bays.filter(q=>q.h>y);
+  for(let z=0;z<4;z++){
+   const row=layer.filter(q=>q.z===z);if(!row.length)continue;
+   for(let j=0;j<row.length;j+=4){
+    const group=row.slice(j,j+4);
+    const label=['后塔','大厅','侧廊','前厅'][z];
+    stage(label+'第 '+(y+1)+' 层 · '+(row.length>4?(j?'右段':'左段'):'围合墙面'));
+    for(const {x,h} of group){
+     const dx=Math.abs(x-4);
+     const sideWall=(i,exterior)=>{
+      if(exterior&&z===3&&dx===3&&y===0){
+       for(let j=0;j<2;j++)add(HALF,j?G:A,[i,j/2,z],[i,j/2,z+1],[i,j/2+.5,z+1],[i,j/2+.5,z]);
+      }else if(exterior&&z===2)add(LINK,B,[i,y,z],[i,y,z+1],[i,y+1,z+1],[i,y+1,z]);
+      else side(i,y,z,[B,A,P,B,R,O][y])
+     };
+     sideWall(x,height(x-1,z)<=y);
+     if(z===0&&dx===3&&y===1)panel(FRAME,A,x,y,z);
+     else if(z===3&&y===0&&dx===0)panel(ARCH,O,x,y,z);
+     else if(z===3&&y===0&&dx===1)panel(ARCH,B,x,y,z);
+     else face(x,y,z,[B,P,G,A,M,O][y]);
+     sideWall(x+1,height(x+1,z)<=y);
+     if(height(x,z+1)>y)face(x,y,z+1,[A,B,O,M,P,Y][y]);
+     else if(z===1&&dx===0&&y===1){
+      panel(HALF,Y,x,y,z+1,.5);panel(SLOT,O,x,y+.5,z+1,.5)
+     }else{
+      const [type,color]=windowAt(x,y,z,h);
+      panel(type,color,x,y,z+1)
+     }
+    }
+   }
+  }
+  const slabs=layer.filter(({x,z,h})=>h>y+1||!cap(x,z));
+  if(slabs.length){
+   stage('铺第 '+(y+1)+' 层平台，塔尖下留空');
+   for(const {x,z} of slabs)base(x,y+1,z,y%2?G:B)
+  }
+ }
+ stage('在后排两侧和前厅两端加圆弧扶壁');
+ for(let z of [0,1,3,4]){wing(A,1,z,-1);wing(A,8,z,1)}
+ stage('用矮窗框围住两侧露台');
+ for(let x of [1,7]){
+  for(let z of [1,2])add(SLOT,O,[x===1?x:x+1,1,z],[x===1?x:x+1,1,z+1],[x===1?x:x+1,1.5,z+1],[x===1?x:x+1,1.5,z]);
+  const i=x===1?2:7;add(RAIL,Y,[i,1,2],[i,1,3],[i,1.5,3],[i,1.5,2])
+ }
+ stage('在前厅左右的低墙上合拢两座小金顶');for(let x of [2,6])pyramid(x,1,3,Y,O);
+ stage('封好正门和大厅的小尖顶');pyramid(4,2,3,Y,O);for(let x of [2,4,6])pyramid(x,height(x,1),1,G,A);
+ stage('合拢前方左右两座蓝塔');for(let x of [1,7])pyramid(x,2,3,B,P,true);
+ stage('给门楼两侧装上玫红塔尖');for(let x of [3,5])pyramid(x,2,3,M,R,true);
+ stage('合拢后方两端的红色塔尖');for(let x of [1,7])pyramid(x,3,0,R,M,true);
+ stage('在主塔两侧竖起蓝色尖顶');for(let x of [3,5])pyramid(x,4,0,B,A,true);
+ stage('请大人扶稳主楼，拼好最高的金色塔尖');pyramid(4,6,0,Y,O,true);
+ stage('沿前庭铺出三朵六边形地砖花');
+ for(let x of [2,4,6])flower(x,4,1,x===4?[Y,R,O]:[P,A,B]);
+});
+models.at(-1).tip='先在地面拼好底板。塔楼用完整侧墙承重，前厅拱门朝外，两片半宽片合成一格。搭至高处请大人扶稳。短栏片只用于装饰。';
+model('月牙拱廊',1,3,'sky',[.54,.34],({stage,add,base,side,pyramid})=>{
+ const {panel,wing,split}=facade(add);
+ stage('拼五格长的走廊地板');for(let x=0;x<5;x++)split(x,0,B,A);
+ stage('从左右两端开始，立起六面支撑墙');for(let i=0;i<=5;i++)side(i,0,0,B);
+ stage('前后各装三扇拱门和两扇方窗');
+ for(let z of [0,1])for(let i=0;i<5;i++)panel(i%2?FRAME:ARCH,i%2?M:Y,i,0,z);
+ stage('封好两端和中央的塔基');for(let i of [0,2,4])base(i,1,0,G);
+ stage('在两头装好圆弧扶壁');for(let z of [0,1]){wing(G,0,z,-1);wing(G,5,z,1)}
+ stage('搭起三座窗塔');for(let i of [0,2,4]){
+  side(i,1,0,A);side(i+1,1,0,A);
+  panel(0,P,i,1,0);panel(i===2?CROSS:LINK,M,i,1,1)
+ }
+ stage('低处装两座金色亭顶');for(let i of [1,3])pyramid(i,1,0,Y,O);
+ stage('封好三座尖塔');for(let i of [0,2,4])pyramid(i,2,0,i===2?R:B,P,true)
+});
+model('彩窗观光车',2,3,'mint',[.63,.33],({stage,base,side,add,face,pyramid})=>{
+ const {panel,wing}=facade(add);
+ stage('拼出五格长的车厢底盘');for(let x=0;x<5;x++)base(x,0,0,B);
+ stage('用整片做隔墙');for(let x=0;x<=5;x++)side(x,0,0,P);
+ stage('前后装上车门与观景窗');for(let z of [0,1]){
+  for(let x of [0,3])panel(ARCH,O,x,0,z);
+  panel(CROSS,Y,1,0,z);panel(FRAME,A,2,0,z);
+  panel(HALF,M,4,0,z,.5);panel(SLOT,Y,4,.5,z,.5)
+ }
+ stage('铺前四格车顶，车头灯下留空，加圆弧挡板');for(let x=0;x<4;x++)base(x,1,0,G);
+ for(let z of [0,1]){wing(A,0,z,-1);wing(M,5,z,1)}
+ stage('用半宽片围起露天座位');
+ for(let z of [0,1])for(let i=0;i<3;i++)panel(i===1?SLOT:RAIL,O,i,1,z,.5);
+ add(HALF,Y,[0,1,0],[0,1,1],[0,1.5,1],[0,1.5,0]);
+ stage('用 H 形片搭起驾驶室');for(let x of [3,4])side(x,1,0,B);
+ for(let z of [0,1])panel(LINK,R,3,1,z);
+ stage('合上驾驶室的尖顶和车头灯');pyramid(3,2,0,B,P);pyramid(4,1,0,Y,O)
+});
+model('花瓣风铃',5,2,'mint',[.06,.19],({stage,add,tile})=>{
+ stage('把四格窗平放在正中央');add(CROSS,Y,[0,0,0],[1,0,0],[1,1,0],[0,1,0]);
+ for(let k=0;k<4;k++){
+  const rot=(x,y)=>{for(let i=0;i<k;i++)[x,y]=[1-y,x];return[x,y,0]};
+  stage('接上第 '+(k+1)+' 组花柄和双弧花瓣');
+  add(HALF,[A,M,G,O][k],rot(0,1),rot(1,1),rot(1,1.5),rot(0,1.5));
+  add(FRAME,[B,P,A,R][k],rot(0,1.5),rot(1,1.5),rot(1,2.5),rot(0,2.5));
+  add(SECTOR,[A,M,G,Y][k],rot(0,2.5),rot(1,2.5),rot(0,3.5));
+  add(SECTOR,[B,P,A,O][k],rot(0,2.5),rot(-1,2.5),rot(0,3.5));
+ }
+});
+
+// A wheeled base is a single part. Each wagon and the station form independent
+// assemblies. A pin and loop connect the wagons, never a rigid wall or roof.
+function carKit(tools){
+ const {stage,add,side,base,pyramid,assembly}=tools;
+ const {panel}=facade(add),y=deckHeight;
+ function mount(id,x,z,col){
+  assembly(id);
+  add(CART,col,[x,y,z],[x+2,y,z],[x+2,y,z+1],[x,y,z+1])
+ }
+ function end(x,z,col,type=HALF,height=.5){
+  add(type,col,[x,y,z],[x,y,z+1],[x,y+height,z+1],[x,y+height,z])
+ }
+ function engine(x,z){
+  stage('红车后半部先装后墙和两扇窗，再合上隔墙');
+  side(x,y,z,R);
+  for(let k of [z,z+1])panel(FRAME,R,x,y,k);
+  side(x+1,y,z,Y);
+  stage('把三片小长方形围成半高的车头');
+  end(x+2,z,O);
+  for(let k of [z,z+1])panel(HALF,O,x+1,y,k,.5);
+  stage('用一片方片盖住车头，四片三角合拢驾驶室');
+  base(x+1,y+.5,z,Y);pyramid(x,y+1,z,R,O)
+ }
+ function coach(x,z){
+  stage('竖起蓝车一端和相邻方窗，再装另一端');
+  side(x,y,z,B);panel(FRAME,A,x,y,z);side(x+2,y,z,B);
+  stage('接上另一扇方窗和两侧的拱门');
+  panel(FRAME,A,x,y,z+1);
+  for(let k of [z,z+1])panel(ARCH,Y,x+1,y,k);
+  stage('两片蓝色方片并排封好车顶');
+  for(let i of [x,x+1])base(i,y+1,z,B)
+ }
+ function pickup(x,z){
+  stage('先立前窗和两片窗格，最后接上中间隔墙');
+  end(x+2,z,A,FRAME,1);
+  for(let k of [z,z+1])panel(CROSS,Y,x+1,y,k);
+  side(x+1,y,z,B);
+  stage('盖上驾驶室，车尾装一片矮挡板');
+  base(x+1,y+1,z,R);end(x,z,O);
+  stage('在两侧用小长方形围出货斗');
+  for(let k of [z,z+1])panel(HALF,O,x,y,k,.5)
+ }
+ function express(center,z){
+  const left=center-2-hitchGap/2,right=center+hitchGap/2;
+  stage('蓝车在左、红车在右，先把插销扣进圆环');
+  mount(1,left,z,B);mount(2,right,z,R);
+  engine(right,z);
+  assembly(1);coach(left,z);
+  assembly(0)
+ }
+ return {mount,express,engine,pickup,coach}
+}
+const travelTip='先核对底盘的磁吸边和挂钩方向。扶住底盘装好车厢，推底盘慢行，别推车顶。';
+model('星光总站',2,5,'sky',[.33,.30],tools=>{
+ const {stage,add,side,base,face,pyramid}=tools;
+ const {wing,split,panel}=facade(add);
+ const rows=['32455423','21233212','13100131'];
+ const height=(x,z)=>Number(rows[z]?.[x])||0;
+ const cells=rows.flatMap((row,z)=>Array.from(row,(h,x)=>({x,z,h:+h})).filter(q=>q.h));
+ const middle=x=>x===3||x===4;
+ for(let z=0;z<3;z++){
+  stage(['后排用直角三角拼八格底板','铺候车厅地板，前后边线对齐','铺两边的站台，正中留出入口'][z]);
+  for(const q of cells.filter(q=>q.z===z)){
+   if(z!==1)split(q.x,z,B,A);else base(q.x,0,z,G)
+  }
+ }
+ for(let y=0;y<5;y++){
+  const layer=cells.filter(q=>q.h>y);
+  for(let z=0;z<3;z++){
+   const row=layer.filter(q=>q.z===z);
+   for(let j=0;j<row.length;j+=4){
+    const group=row.slice(j,j+4);
+    stage(['后楼','候车厅','站台'][z]+'第 '+(y+1)+' 层 · '+(row.length>4?(j?'右区':'左区'):'合拢墙面'));
+    for(const {x,h} of group){
+     const k=Math.min(x,7-x),tone=[B,G,M,B,Y][y];
+     side(x,y,z,y%2?P:B);
+     face(x,y,z,tone);
+     side(x+1,y,z,y%2?P:B);
+     if(height(x,z+1)>y){face(x,y,z+1,tone);continue}
+     if(z===1&&middle(x)){
+      if(!y)panel(ARCH,O,x,0,2);
+      // Above the doors, one two-unit square closes both bays at once.
+     }else if(z===2){
+      if(k===1)panel([ARCH,CROSS,FRAME][y],[B,Y,M][y],x,y,3);
+      else panel(k===2?LINK:FRAME,k===2?G:A,x,y,3)
+     }else if(z===1)panel(CROSS,Y,x,y,2);
+     else if(y===h-1)panel(k===0?FRAME:CROSS,[A,Y,A,Y][k],x,y,1);
+     else panel(0,k===2?M:tone,x,y,1)
+    }
+   }
+  }
+  // The blue panel is attached vertically at the front. No middle slab
+  // terminates against the center of the large plate.
+  if(y===2){
+   stage('在双拱门上竖起一整片蓝色大正方形');
+   add(BIG,B,[3,1,2],[5,1,2],[5,3,2],[3,3,2])
+  }
+  const floor=layer.filter(q=>q.h>y+1&&!(q.z===1&&middle(q.x)&&y===1));
+  if(floor.length){
+   stage(y===1?'铺二层平台，中间大窗后面留空':'铺第 '+(y+1)+' 层平台，塔尖下面留空');
+   for(let q of floor)base(q.x,y+1,q.z,y%2?A:G)
+  }
+ }
+ stage('在侧翼底部装四片弧形扶壁');
+ for(let z of [0,3]){wing(G,0,z,-1);wing(G,8,z,1)}
+ stage('给两侧的低站台加上矮窗和栏杆');
+ for(let x of [0,7]){
+  base(x,1,2,B);panel(SLOT,O,x,1,3,.5);
+  const i=x===0?0:8;
+  add(RAIL,Y,[i,1,2],[i,1,3],[i,1.5,3],[i,1.5,2])
+ }
+ // Keep the platform above the outer bay flat. All pointed roofs bear
+ // directly on their four walls, with no redundant lid.
+ for(let z of [2,1,0]){
+  for(let k of [0,1,2,3]){
+   const x=k,h=height(x,z);
+   if(!h||z===2&&k===0)continue;
+   const long=z===0&&(k===0||k===2||k===3)||z===2&&k===1;
+   const col=z===0?[B,G,B,Y][k]:z===1?[A,Y,G,M][k]:k===1?R:Y;
+   stage(['后楼','候车厅','站台'][z]+' · 从两边数第 '+(k+1)+' 格，合拢'+(long?'长尖顶':'小尖顶'));
+   for(let i of [x,7-x])pyramid(i,h,z,col,({[R]:M,[Y]:O,[B]:P,[G]:A,[M]:R,[A]:B})[col],long)
+  }
+ }
+ carKit(tools).express(4,3.65)
+});
+models.at(-1).tip='大正方形边长是小方片的两倍，放在双拱门上方。先搭稳两侧再装大窗。列车单独放在站前，留出一条直线车道。'+travelTip;
+models.at(-1).run=2.15;
+model('双城小火车',2,3,'sky',[.48,.32],tools=>carKit(tools).express(0,0));
+models.at(-1).tip='蓝色客车和红色车头只靠挂钩相连。每节车都能单独搭。'+travelTip;
+models.at(-1).run=.56;
+model('极光车库',2,3,'mint',[.56,.38],tools=>{
+ const {stage,add,base,side,assembly}=tools;
+ const {panel,wing}=facade(add);
+ stage('拼四格车库地板，门朝前');
+ for(let z of [0,1])for(let x of [0,1])base(x,0,z,B);
+ stage('从后墙接出左右侧墙');
+ for(let x of [0,1])panel(CROSS,A,x,0,0);
+ for(let x of [0,2])for(let z of [0,1])side(x,0,z,P);
+ stage('给左右墙加高一层，门口保持畅通');
+ for(let x of [0,1])panel(FRAME,G,x,1,0);
+ for(let x of [0,2])for(let z of [0,1])add(z?FRAME:0,B,[x,1,z],[x,1,z+1],[x,2,z+1],[x,2,z]);
+ stage('把大正方形平放在三面墙顶');
+ add(BIG,B,[0,2,0],[2,2,0],[2,2,2],[0,2,2]);
+ stage('在车库两侧各装一对弧形片');
+ for(let z of [0,2]){wing(G,0,z,-1);wing(G,2,z,1)}
+ stage('把四片矮窗安在左右墙正上方');
+ for(let x of [0,2])for(let z of [0,1])add(SLOT,Y,[x,2,z],[x,2,z+1],[x,2.5,z+1],[x,2.5,z]);
+ stage('把蓝色小车底盘放在车库前面');
+ const kit=carKit(tools);kit.mount(1,0,2.55,B);kit.pickup(0,2.55);assembly(0)
+});
+models.at(-1).tip='车库正面留出两格宽、两格高的开口。先在门外搭车，再转九十度试着推进去。尺寸不合时不要硬推。'+travelTip;
+models.at(-1).run=.9;
+model('橘子小货车',2,2,'peach',[.57,.38],tools=>{
+ const kit=carKit(tools);
+ tools.stage('取一辆红色小车，平放在地上');kit.mount(1,0,0,R);kit.pickup(0,0)
+});
+models.at(-1).tip='车斗用三片小长方形围起，靠驾驶室的那一边共用隔墙。'+travelTip;
+models.at(-1).run=.42;
+model('蓝鲸风车',5,2,'mint',[.12,.18],({stage,add})=>{
+ stage('把蓝色大正方形平放在中心');
+ add(BIG,B,[0,0,0],[2,0,0],[2,2,0],[0,2,0]);
+ for(let i=0;i<4;i++){
+  stage('第 '+(i+1)+' 片叶子 · 两片小长方形接一片扇形');
+  function p(x,y){for(let j=0;j<i;j++)[x,y]=[2-y,x];return[x,y,0]}
+  const c=[O,M,G,Y][i];
+  for(let j of [0,1])add(HALF,c,p(j,2),p(j+1,2),p(j+1,2.5),p(j,2.5));
+  add(SECTOR,[Y,P,A,R][i],p(1,2.5),p(2,2.5),p(1,3.5))
+ }
+});
+models.at(-1).tip='平铺拼图。大正方形每条边接两片小长方形，扇形片的两条直边朝同一个旋转方向排开。';
+
+// World units are the edge length of one square magnetic tile.
+const colors=[218,157,43,352,265,22,187,322],TAU=Math.PI*2;
+const flightTime=.85, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=t=>t*t*(3-2*t);
+function timeline(m){
+ let t=0;const every=m.tiles.length>170?.15:.245;
+ m.chapters=m.steps.map((label,i)=>{
+  const start=t,pieces=m.tiles.filter(p=>p.step===i+1);
+  pieces.forEach((piece,j)=>{
+   piece.at=start+j*every;piece.serial=m.tiles.indexOf(piece);
+   piece.center=piece.v[0].map((_,k)=>piece.v.reduce((sum,v)=>sum+v[k],0)/piece.v.length)
+  });
+  const landed=pieces.at(-1).at+flightTime;
+  t=landed+(i===m.steps.length-1?1.2:.65);
+  return {start,landed,end:t,pieces}
+ });
+ m.duration=t;
+ m.bounds=[0,1,2].map(i=>Math.max(...m.tiles.flatMap(t=>t.v.map(p=>Math.abs(p[i])))));
+ if(m.counts[CART])m.bounds[1]=Math.max(m.bounds[1],...m.tiles.filter(t=>t.shape===CART).map(t=>-t.center[1]+deckHeight));
+ m.radius=Math.max(...m.tiles.flatMap(t=>t.v.map(p=>Math.hypot(p[0],p[2]))));
+ m.shapeCount=m.counts.filter(Boolean).length
+}
+models.forEach(timeline);
+function chapterAt(m,time){
+ let i=m.chapters.findIndex(c=>c.end>time);return i<0?m.steps.length:i+1
+}
+function makeCanvas(w,h){let b=document.createElement('canvas');b.width=w;b.height=h;return b}
+function path(c,p){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}
+function disk(c,x,y,r,color){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill()}
+function line(c,a,b,ink,size){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=ink;c.lineWidth=size;c.stroke()}
+function gradient(g,stops){for(let k=0;k<stops.length;k++)g.addColorStop(k/(stops.length-1),stops[k]);return g}
+function glow(c,x,y,w,h,col,a=1){
+ c.save();c.translate(x,y);c.scale(w,h);c.globalAlpha*=a;
+ const g=c.createRadialGradient(0,0,0,0,0,1);
+ g.addColorStop(0,col);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+}
+const mix2=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+let materialStyle=0;
+function finishOf(t){
+ if(t.shape>=FRAME&&t.shape!==HALF&&t.shape!==SECTOR)return 1;
+ if(materialStyle)return materialStyle;
+ if(t.shape===SECTOR)return 2;
+ return t.finish??((t.serial*7+t.col*5+t.step)%11<6?2:1)
+}
+function diamondCut(c,vertices,color){
+ c.save();path(c,vertices);c.clip();
+ const pitch=.19,row=pitch*Math.sqrt(.75);
+ for(let y=-1;y<14;y++)for(let x=-10;x<14;x++){
+  const u=(x+(y%2===0?.5:0))*pitch,v=y*row;
+  const a=[u,v],b=[u+pitch,v],d=[u+pitch/2,v+row];
+  const center=[u+pitch/2,v+row*.36],shine=((x+4*y+60)%5===0);
+  for(const [p,q,fill] of [[a,b,color(24,.55)],[b,d,shine?'#ffffffdd':color(89,.6,5)],[d,a,'#ffffff35']]){
+   path(c,[p,q,center]);c.fillStyle=fill;c.fill()
+  }
+  line(c,a,d,'#ffffff8a',.007);
+  line(c,d,b,color(28,.6),.006)
+ }
+ c.restore()
+}
+// Apertures and cut edges share the same local basis as the rigid tile.
+function mold(c,type,w,h,ch,rim){
+ const clipOut=fn=>{
+  c.save();c.globalCompositeOperation='destination-out';c.beginPath();fn();c.fillStyle='black';c.fill();c.restore()
+ };
+ function bevel(fn){
+  c.beginPath();fn();
+  for(const [col,size] of [[ch(18),.07],[ch(72),.056],[rim,.042],['#fffe',.011]]){
+   c.strokeStyle=col;c.lineWidth=size;c.stroke()
+  }
+ }
+ function opening(fn){clipOut(fn);bevel(fn)}
+ const rect=(x,y,a,b,r=.03)=>()=>c.roundRect(x,y,a,b,r);
+ if(type===FRAME||type===SLOT)opening(rect(.138,.132,w-.276,h-.264,.04));
+ if(type===CROSS)for(let x of [.12,.556])for(let y of [.12,.556])opening(rect(x,y,.324,.324,.026));
+ if(type===ARCH){
+  opening(()=>{c.moveTo(.144,.055);c.lineTo(.144,.524);c.arc(.5,.524,.356,Math.PI,0,true);c.lineTo(.856,.055);c.closePath()});
+  c.beginPath();c.arc(.5,.524,.407,Math.PI,0,true);c.strokeStyle='#fff9';c.lineWidth=.011;c.stroke();
+  for(let x of [.086,.914])line(c,[x-.051,.484],[x+.051,.484],ch(86),.04)
+ }
+ if(type===LINK||type===RAIL){
+  function notch(upper){
+   c.save();if(upper){c.translate(0,h);c.scale(1,-1)}
+   const end=type===RAIL?.34:.387;
+   clipOut(rect(.203,-.12,.594,end+.12,.032));
+   bevel(()=>{c.moveTo(.203,.045);c.lineTo(.203,end);c.lineTo(.797,end);c.lineTo(.797,.045)});
+   c.restore()
+  }
+  notch(true);if(type===LINK)notch(false)
+ }
+}
+function sectorSurface(c,ch){
+ c.save();c.beginPath();c.moveTo(.02,.02);c.lineTo(.979,.02);c.arc(.02,.02,.959,0,Math.PI/2);c.closePath();
+ c.fillStyle=gradient(c.createRadialGradient(0,0,0,0,0,1),[ch(40),ch(60,.91),ch(46,.94)]);c.fill();
+ for(const [col,size] of [[ch(20),.054],[ch(84),.035],[ch(40),.019]]){c.strokeStyle=col;c.lineWidth=size;c.stroke()}
+ for(let k=0;k<6;k++){
+  const a=k*Math.PI/12,b=(k+1)*Math.PI/12;
+  c.beginPath();c.moveTo(.04,.04);c.arc(.04,.04,.882,a,b);c.closePath();
+  c.fillStyle=k%2?'#ffffff46':'#0e125028';c.fill();c.strokeStyle='#ffffff8c';c.lineWidth=.009;c.stroke()
+ }
+ for(let r of [.22,.48,.76,.92]){
+  c.beginPath();c.arc(.026,.026,r,0,Math.PI/2);c.strokeStyle=ch(26,.74);c.lineWidth=.014;c.stroke();
+  c.strokeStyle='#ffffff80';c.lineWidth=.006;c.stroke()
+ }
+ for(let k of [.24,.68]){
+  for(let [x,y] of [[1,0],[0,1]])line(c,[x*k+.05,y*k+.05],[x*(k+.16)+.05,y*(k+.16)+.05],ch(21),.039)
+ }
+ c.restore()
+}
+
+const textures=new Map();
+// Build each surface once at high resolution, including molded facets and embedded magnets.
+function surface(tile,lighting){
+ const [a,b,,e]=tile.v,d=e||tile.v[2];
+ const diff=(u,v)=>u.map((s,i)=>s-v[i]),edge=diff(b,a),other=diff(d,a);
+ const w=Math.hypot(...edge),off=edge.reduce((s,n,i)=>s+n*other[i],0)/w,h=Math.sqrt(Math.max(.001,other.reduce((s,n)=>s+n*n,0)-off*off));
+ const finish=finishOf(tile);
+ const key=[tile.col,tile.shape,lighting,w.toFixed(3),off.toFixed(3),h.toFixed(3),finish].join('/');
+ if(textures.has(key))return textures.get(key);
+ const res=192,margin=.04,x0=Math.min(0,off)-margin,y0=-margin;
+ const img=makeCanvas(Math.ceil((Math.max(w,off)-x0+margin)*res),Math.ceil((h+2*margin)*res));
+ const c=img.getContext('2d');c.setTransform(res,0,0,res,-x0*res,-y0*res);
+ c.lineCap='round';c.lineJoin='round';
+ const p=e?[[0,0],[w,0],[w,h],[0,h]]:[[0,0],[w,0],[off,h]],n=p.length;
+ const mid=[p.reduce((s,v)=>s+v[0]/n,0),p.reduce((s,v)=>s+v[1]/n,0)];
+ const inset=t=>p.map(v=>mix2(v,mid,t));
+ const tint=colors[tile.col],ch=(l,a=1,shift=0)=>'hsla('+(tint+shift)+',100%,'+clamp(l+lighting,9,96)+'%,'+a+')';
+ function shape(t,color,stroke){path(c,inset(t));if(stroke){c.lineWidth=stroke;c.strokeStyle=color;c.stroke()}else{c.fillStyle=color;c.fill()}}
+ const pane=gradient(c.createLinearGradient(0,0,w,h),[ch(72,.92,-5),ch(54,.81),ch(47,.77),ch(40,.87,6),ch(65,.9)]);
+ if(tile.shape===SECTOR||tile.shape===BIG){
+  if(tile.shape===BIG)largePane(c,ch);else sectorSurface(c,ch);
+  const tex={img,x0,y0,w,h,off,sw:img.width/res,sh:img.height/res};textures.set(key,tex);return tex
+ }
+ shape(.033,pane);
+ const inner=inset(.16),glass='#f0ffff8a';
+ for(let i=0;i<n;i++){
+  const u=inner[i],v=inner[(i+1)%n],b=inner[(i+2)%n],l=mix2(u,v,.5),r=mix2(v,b,.5);
+  path(c,[u,l,mid]);c.fillStyle=i%2?'#ffffff20':'#01054020';c.fill();
+  path(c,[v,r,l]);c.fillStyle=['#ffffff30','#04084624','#14084935','#ffffff17'][i];c.fill();
+  line(c,l,r,ch(21,.48),.018);line(c,mix2(l,mid,.018),mix2(r,mid,.018),glass,.01);
+  line(c,u,mid,'#ffffff40',.005)
+ }
+ if(finish===2)diamondCut(c,inner,ch);
+ // Rounded, bevelled rims.
+ const rim=gradient(c.createLinearGradient(0,0,w*.55,h),[ch(78),ch(40),ch(61),ch(36),ch(72)]);
+ shape(.061,ch(16),.117);shape(.059,ch(76),.098);shape(.066,rim,.082);shape(.129,ch(25,.9),.025);
+ shape(.155,ch(75,.86),.013);shape(.19,ch(35,.36),.01);
+ const points=inset(.071);
+ for(let i=0;i<n;i++){
+  const u=points[i],v=points[(i+1)%n],len=Math.hypot(u[0]-v[0],u[1]-v[1]);
+  const shine=mix2(u,mid,-.042),stop=mix2(v,mid,-.042);
+  line(c,shine,stop,'#ffffffbd',.012);
+  for(let k of [.225,.775]){
+   const half=.095/len,l=mix2(u,v,k-half),r=mix2(u,v,k+half);
+   line(c,l,r,ch(22,.95),.057);line(c,l,r,ch(48,.76),.036);
+   line(c,l,r,ch(78,.84),.011);line(c,mix2(l,r,.12),mix2(l,r,.26),'#e8ffffc7',.016)
+  }
+  line(c,mix2(u,v,.4),mix2(u,v,.6),glass,.016);
+  const j=mix2(u,mid,.04);disk(c,...j,.033,ch(18));disk(c,...j,.023,ch(82));disk(c,...j,.012,ch(35))
+ }
+ c.save();path(c,inset(.026));c.clip();
+ const glare=c.createLinearGradient(0,h,w,0);
+ for(let [k,a] of [[0,.23],[.13,.01],[.6,0],[.61,.12],[.82,0],[1,.4]])glare.addColorStop(k,'rgba(255,255,255,'+a+')');
+ c.fillStyle=glare;c.fillRect(x0,y0,img.width/res,img.height/res);c.restore();
+ if(tile.shape>=FRAME)mold(c,tile.shape,w,h,ch,rim);
+ const tex={img,x0,y0,w,h,off,sw:img.width/res,sh:img.height/res};textures.set(key,tex);return tex
+}
+const round=(v)=>Math.round(v*1e4)/1e4;
+function fly(t,u,flat){
+ const [cx,cy,cz]=t.center,k=1-ease(clamp(u)),turn=k*(cx<0?-1:1),ca=Math.cos(turn),sa=Math.sin(turn);
+ const tilt=(t.serial%2?1:-1)*k*.7,cr=Math.cos(tilt),sr=Math.sin(tilt);
+ const dx=Math.tanh(cx)*.75*k,dy=(flat?.65:1.55)*k+.5*Math.sin(u*Math.PI)*k,dz=(flat?1.4:.6*Math.tanh(cz))*k;
+ return t.v.map(([x,y,z])=>{
+  x-=cx;y-=cy;z-=cz;
+  const ax=x*ca-z*sa,az=z*ca+x*sa;
+  return [cx+dx+ax,cy+dy+y*cr-az*sr,cz+dz+y*sr+az*cr]
+ })
+}
+function sizeCanvas(el,small=false){
+ const w=el.clientWidth,h=el.clientHeight;
+ if(!w||!h)return null;
+ const d=small?1.35:Math.min(2,Math.max(1.25,devicePixelRatio));
+ const W=Math.round(w*d),H=Math.round(h*d);
+ if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+ const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);return {w,h,d,c}
+}
+function camera(m,w,h,yaw,pitch,zoom,pan,thumb,explode=0,step,time){
+ const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),s=Math.sin(pitch);
+ const proj=([x,y,z])=>[x*a-z*b,(x*b+z*a)*s-y*c,y*s+(x*b+z*a)*c];
+ const pts=m.tiles.flatMap(t=>t.v.map(proj));
+ // Fit the full rolling lane even at the two end points of the ride.
+ const travel=thumb||step?0:(m.run||0);
+ for(const t of m.tiles)if(t.car&&travel){
+  for(const [x,y,z] of t.v)for(const sign of [-1,1])pts.push(proj([x+sign*travel,y,z]))
+ }
+ for(const t of m.tiles)if(t.shape===CART){
+  for(let [x,y,z] of t.v)pts.push(proj([x+(x<t.center[0]?-1:1)*(.31+travel),y-deckHeight,z]))
+ }
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ for(let p of pts){left=Math.min(p[0],left);right=Math.max(p[0],right);top=Math.min(p[1],top);bottom=Math.max(p[1],bottom)}
+ const mobile=w<700&&h>w,wide=w>h*1.45,compact=h<575&&!mobile;
+ let ceiling=top;
+ if(step&&!m.flat&&c>.15&&s>=0){
+  ceiling=bottom-.5;
+  for(const t of m.tiles){
+   if(t.step>step)break;
+   const u=time==null?1:ease(clamp((time-t.at+.45)/1.16));
+   for(const v of t.v)ceiling=Math.min(ceiling,bottom-(bottom-proj(v)[1])*u)
+  }
+  ceiling=clamp(ceiling,top,bottom-.25)
+ }
+ const roomY=thumb?h*.89:mobile?h*.51:compact?h*(step?.47:.54):step?h*.60:h*.69;
+ const single=m.run&&m.tiles.every(t=>t.car);
+ const roomX=thumb?w*.91:mobile?w*.91:single?w*.68:wide?w*.71:w*.77;
+ const scale=zoom*Math.min(roomX/Math.max(right-left,m.bounds[1]*.87,.5),roomY/Math.max(bottom-ceiling,(bottom-top)*.73,m.bounds[0]*.8,.8))/(1+explode*.70);
+ const cy=thumb?h*.51:mobile?h*(step?.503:.526):step?h*(compact?.419:.447):compact?h*.484:h*.486;
+ const ox=w*(single&&!mobile&&!thumb?.555:.5)+pan[0]-(right+left)*scale/2,oy=cy+pan[1]-(bottom+ceiling)*scale/2;
+ const ground=oy+m.bounds[1]*c*scale;
+ return {a,b,c,s,proj,scale,ox,oy,ground,top,bottom,left,right}
+}
+function platform(c,w,h,cam,m,zoom){
+ const {scale,ox,ground,s}=cam;
+ if(m.flat||s<.02)return;
+ const rad=Math.min(w*.68*zoom,(m.radius+.72)*scale),height=rad*Math.max(.075,Math.abs(s)),opacity=clamp(s*8);
+ c.save();c.globalAlpha=opacity;c.translate(ox,ground);
+ function ring(k,y,color,l){
+  c.beginPath();c.ellipse(0,y,rad*k,height*k,0,0,TAU);c.lineWidth=l;c.strokeStyle=color;c.stroke()
+ }
+ glow(c,0,height*.4,rad*1.55,height*2.2,'#3439b1',.48);
+ c.beginPath();c.ellipse(0,6,rad,height,0,0,TAU);c.fillStyle='#0b1438';c.fill();
+ ring(1,6,'#415bc7',2);
+ const g=gradient(c.createLinearGradient(-rad,0,rad,0),['#1452a5','#151c58','#152355','#383182','#1865b4']);
+ c.beginPath();c.ellipse(0,0,rad,height,0,0,TAU);c.fillStyle=g;c.fill();
+ c.save();c.clip();
+ const shade=gradient(c.createLinearGradient(0,-height,0,height),['#172776a6','#050e30bf','#050e3094']);
+ c.fillStyle=shade;c.fillRect(-rad,-height,2*rad,2*height);
+ c.save();c.scale(1,height/rad);c.rotate(-Math.atan2(cam.b,cam.a));
+ for(let i=-16;i<=16;i++){
+  const x=(i+.5)*scale;line(c,[x,-rad],[x,rad],'#92adff36',.8);line(c,[-rad,x],[rad,x],'#92adff36',.8)
+ }
+ c.restore();
+ glow(c,0,0,rad*.95,height,'#010924',.95);
+ c.restore();
+ ring(.93,0,'#78aaff63',1);ring(.974,0,'#449dffb5',1.1);
+ c.shadowColor='#4d7fff';c.shadowBlur=15;ring(1,0,'#449dff99',5);
+ ring(1,0,gradient(c.createLinearGradient(-rad,0,rad,0),['#8cffff','#487afa','#a9edff','#7e77fa','#dfb8ff']),1.8);
+ c.shadowBlur=0;ring(1.07,2,'#68b4ff60',.95);
+ for(let j=0;j<96;j++){
+  const t=j/96*TAU,r=j%4?1.037:1.052;
+  line(c,[rad*1.025*Math.cos(t),height*1.025*Math.sin(t)],[rad*r*Math.cos(t),height*r*Math.sin(t)],'#76c4ffaa',1.25)
+ }
+ for(let u of [.1,.9,.36,.64]){
+  const x=rad*Math.cos(u*Math.PI),y=height*Math.sin(u*Math.PI);
+  glow(c,x,y,rad*.12,9,'#75edff',.72);glow(c,x,y,rad*.034,3,'white')
+ }
+ c.restore()
+}
+function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explode=0,thumb=false,travel=0){
+ const env=sizeCanvas(el,thumb);if(!env)return;
+ const {w,h,c,d}=env;
+ const cam=camera(m,w,h,yaw,pitch,zoom,pan,thumb,explode,step,time);
+ const {scale,ox,oy,proj}=cam;
+ if(!thumb)platform(c,w,h,cam,m,zoom);
+ const faces=[],sparks=[];
+ const live=time!=null;
+ if(live&&time<1.5){
+  const amount=clamp(time/1.5);
+  c.save();c.translate(ox,cam.ground);c.globalCompositeOperation='lighter';
+  c.beginPath();c.ellipse(0,0,scale*m.radius*amount,scale*m.radius*Math.abs(cam.s)*amount,0,0,TAU);
+  c.shadowColor='#48ddff';c.shadowBlur=20;c.lineWidth=4;c.strokeStyle='rgba(94,228,255,'+(1-amount)+')';c.stroke();c.restore()
+ }
+ for(const t of m.tiles){
+  if(step&&t.step>step)break;
+  const age=live?time-t.at:3;if(age<0)break;
+  const flying=age<flightTime;
+  const pos=flying?fly(t,age/flightTime,m.flat):t.v;
+  const offs=explode?proj(t.center.map(v=>v*.85*explode)):[0,0,0];
+  if(t.car&&travel){
+   offs[0]+=cam.a*travel;offs[1]+=cam.b*cam.s*travel;offs[2]+=cam.b*cam.c*travel
+  }
+  const p=pos.map(v=>{const s=proj(v);return [s[0]+offs[0],s[1]+offs[1],s[2]+offs[2]]});
+  const center=p.reduce((sum,v)=>sum.map((x,i)=>x+v[i]/p.length),[0,0,0]);
+  faces.push({t,p,center,flying,age})
+ }
+ faces.sort((a,b)=>a.center[2]-b.center[2]);
+ c.save();c.translate(ox,oy);c.scale(scale,scale);
+ if(!thumb&&!m.flat&&cam.s>.01){
+  for(const {t,center} of faces){
+   if(t.shape===CART&&!explode){
+    const ground=proj([t.center[0]+travel,t.center[1]-deckHeight,t.center[2]]);
+    glow(c,ground[0],ground[1],1.5,.34,'#00020f',.92)
+   }
+   if(t.center[1]>-m.bounds[1]+.05)continue;
+   glow(c,center[0],center[1],1.09,.33,'hsla('+colors[t.col]+',100%,60%,.45)')
+  }
+ }
+ for(const {t,p,center,flying,age} of faces){
+  const o=p[0],u=p[1],v=p.at(-1);
+  const area=(u[0]-o[0])*(v[1]-o[1])-(v[0]-o[0])*(u[1]-o[1]);
+  const muted=focus!==-1&&(focus!==t.shape||step&&step!==t.step),old=step&&!live&&t.step<step;
+  c.globalAlpha=muted?.105:old&&focus===-1?.43:1;
+  const side=t.v.every(v=>Math.abs(v[0]-t.v[0][0])<.0001);
+  const light=side?-11:t.v.every(v=>v[1]===t.v[0][1])?6:0;
+  if(flying){
+   const u=age/flightTime;
+   c.globalAlpha*=Math.min(1,age*6);
+   const co='hsla('+colors[t.col]+',100%,72%,.65)';
+   const last=proj(fly(t,Math.max(0,u-.22),m.flat).reduce((a,p)=>a.map((v,i)=>v+p[i]/t.v.length),[0,0,0]));
+   c.save();c.globalCompositeOperation='lighter';
+   const trail=gradient(c.createLinearGradient(center[0],center[1],last[0],last[1]),[co,'transparent']);
+   line(c,center,last,trail,.12);glow(c,center[0],center[1],1,1,co,.54);
+   for(let j=0;j<2;j++){
+    const q=p[j],end=[q[0]+(last[0]-center[0])*1.2,q[1]+(last[1]-center[1])*1.2];
+    line(c,q,end,gradient(c.createLinearGradient(q[0],q[1],end[0],end[1]),['#c6ffffdf','transparent']),.028)
+   }
+   c.restore()
+  }
+  if(!thumb&&t.shape<FRAME){
+   path(c,p);c.lineWidth=.048;c.lineJoin='round';c.strokeStyle='hsl('+colors[t.col]+',89%,23%)';c.stroke();
+   c.lineWidth=.019;c.strokeStyle='hsl('+colors[t.col]+',100%,72%)';c.stroke()
+  }
+  if(t.shape===CART)chassis(c,p,t.col,travel);
+  else if(Math.abs(area)>.00001){
+   const tx=t.texture??(t.texture=surface(t,light));
+   const ax=(u[0]-o[0])/tx.w,ay=(u[1]-o[1])/tx.w;
+   c.save();c.transform(ax,ay,(v[0]-o[0]-ax*tx.off)/tx.h,(v[1]-o[1]-ay*tx.off)/tx.h,o[0],o[1]);
+   let src=tx.img;
+   if(scale*d<95){
+    if(!tx.small){
+     tx.small=makeCanvas(Math.ceil(tx.img.width/3),Math.ceil(tx.img.height/3));
+     const g=tx.small.getContext('2d');g.imageSmoothingQuality='high';
+     g.drawImage(tx.img,0,0,tx.small.width,tx.small.height)
+    }
+    src=tx.small
+   }
+   c.drawImage(src,tx.x0,tx.y0,tx.sw,tx.sh);c.restore()
+  }
+  if(age<flightTime+.44&&age>=flightTime){
+   const q=(age-flightTime)/.44;
+   c.globalAlpha=t.shape>=FRAME?0:1-q;path(c,p);c.lineWidth=.04;c.strokeStyle='#faffff';c.stroke();
+   sparks.push({p,center,q,t})
+  }
+ }
+ c.globalAlpha=1;c.globalCompositeOperation='lighter';
+ for(const {p,center,q,t} of sparks){
+  for(let j=0;j<10;j++){
+   const theta=TAU*j/10+t.serial,dist=.35+q*.61;
+   const x=center[0]+Math.cos(theta)*dist,y=center[1]+Math.sin(theta)*dist-.3*q;
+   c.globalAlpha=1-q;disk(c,x,y,.022,'#d3fdff');glow(c,x,y,.09,.09,'#9ad8ff')
+  }
+  glow(c,p[0][0],p[0][1],.45,.38,'#78eaff',1-q);
+  glow(c,p[0][0],p[0][1],1.35,.045,'white',1-q);
+  glow(c,p[0][0],p[0][1],.045,.62,'white',1-q)
+ }
+ c.restore()
+ if(live&&time>m.duration-1.2){
+  const k=clamp((time-m.duration+1.2)/1.2);
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.sin(k*Math.PI);
+  for(let i=0;i<80;i++){
+   const ang=i*2.4,r=(.13+.3*k)*(1+.4*Math.sin(i*47))*Math.min(w,h);
+   const x=ox+Math.cos(ang)*r,y=h*.48+Math.sin(ang)*r;
+   glow(c,x,y,8,8,'hsl('+colors[i%8]+',100%,75%)');disk(c,x,y,1.5,'white')
+  }
+  c.restore()
+ }
+}
+
+// Custom molded faces use tile coordinates and the same cached texture as the
+// swatches. The large blue pane has one outer rim and four cut-glass facets.
+function largePane(c,ch){
+ const tess=[[-2,8,4,-9],[2,-10,5,15],[4,8,-7,12],[-7,13,2,-9]];
+ for(let i=0;i<4;i++){
+  const x=i%2,y=i>>1,mid=[x+.5,y+.5],p=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];
+  for(let j=0;j<4;j++){
+   const a=p[j],b=p[(j+1)%4],tone=tess[i][j];
+   path(c,[a,b,mid]);
+   c.fillStyle=gradient(c.createLinearGradient(...a,...mid),[ch(43+tone,.98),ch(54+tone,.92),ch(64+tone,.86)]);
+   c.fill();line(c,a,mid,'#ebffff8a',.008)
+  }
+ }
+ for(const edge of [[[0,1],[2,1]],[[1,0],[1,2]]])line(c,...edge,ch(22,.62),.013);
+ for(const [w,col] of [[.102,ch(16)],[.084,ch(78)],[.069,ch(39)],[.04,ch(54)],[.012,ch(89)]]){
+  c.beginPath();c.roundRect(.052,.052,1.896,1.896,.034);c.strokeStyle=col;c.lineWidth=w;c.stroke()
+ }
+ for(let j=0;j<4;j++){
+  c.save();c.translate(1,1);c.rotate(Math.PI/2*j);c.translate(-1,-1);
+  for(let x of [.25,.75,1.25,1.75]){
+   line(c,[x-.125,.05],[x+.125,.05],ch(17),.054);
+   line(c,[x-.119,.042],[x+.119,.042],ch(72),.014)
+  }
+  for(let x of [.056,1]){disk(c,x,.054,.028,ch(21));disk(c,x,.054,.015,ch(78))}
+  c.restore()
+ }
+}
+const wheelR=.235;
+function chassis(c,p,color,travel=0){
+ // The projected side vectors also encode depth. Their cross product gives
+ // the up vector in screen coordinates, even in the animated landing pose.
+ const [o,u,,v]=p,dx=u.map((a,i)=>(a-o[i])/2),dz=v.map((a,i)=>a-o[i]);
+ const [a,b,d]=dx,[e,f,g]=dz,dy=[b*g-d*f,d*e-a*g,a*f-b*e];
+ const point=(x,y,z)=>o.map((n,i)=>n+x*dx[i]+y*dy[i]+z*dz[i]);
+ const pieces=[],tone=l=>'hsl('+colors[color]+',95%,'+l+'%)';
+ const paint=(depth,fn)=>pieces.push({depth,fn});
+ function quad(points,fill,stroke='#081842',w=.008){
+  const corners=points.map(q=>point(...q));
+  paint(corners.reduce((s,q)=>s+q[2],0)/corners.length,()=>{
+   path(c,corners);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=w;c.stroke()
+  })
+ }
+ function planar(origin,horiz,vert,fn,bias=0){
+  if(Math.abs(horiz[0]*vert[1]-horiz[1]*vert[0])<.00001)return;
+  paint(origin[2]+bias,()=>{
+   c.save();c.transform(horiz[0],horiz[1],vert[0],vert[1],origin[0],origin[1]);fn();c.restore()
+  })
+ }
+ for(let i of [0,1]){
+  const z=i,shade=tone(i?44:33);
+  for(let x of [0,1]){
+   quad([[x,0,z],[x+1,0,z],[x+1,-.19,z],[x,-.19,z]],shade,tone(20),.019);
+   quad([[x,-.035,z],[x+1,-.035,z],[x+1,-.066,z],[x,-.066,z]],tone(81),tone(55));
+  }
+  const x=i*2;
+  quad([[x,0,0],[x,0,1],[x,-.19,1],[x,-.19,0]],tone(34),tone(13),.014);
+  const dir=i?1:-1,hook=x+dir*hitchGap/2,h=i?-.13:-.072;
+  quad([[x,h,.34],[hook,h,.426],[hook,h,.574],[x,h,.66]],tone(53),tone(19),.018);
+  planar(point(hook,h,.5),dx,dz,()=>{
+   if(i){
+    disk(c,0,0,.088,tone(23));disk(c,0,0,.061,tone(66));disk(c,-.012,-.01,.028,'#fff8')
+   }else{
+    for(const [ink,w] of [[tone(20),.071],[tone(56),.047],['#ffffff94',.009]]){
+     c.beginPath();c.arc(0,0,.109,0,TAU);c.strokeStyle=ink;c.lineWidth=w;c.stroke()
+    }
+   }
+  },.012)
+ }
+ // Subdivide the tray so the two wheel pairs sort correctly from underneath.
+ for(let x of [.5,1.5]){
+  for(let y of [0,-.19])planar(point(x,y,.5),dx,dz,()=>{
+   c.fillStyle=gradient(c.createLinearGradient(-.5,-.5,.5,.5),[tone(67),tone(29),tone(49)]);
+   c.fillRect(-.5,-.5,1,1);
+   for(let [inset,ink,w] of [[.013,tone(20),.04],[.032,tone(82),.015],[.075,tone(26),.03]]){
+    c.strokeStyle=ink;c.lineWidth=w;c.strokeRect(-.5+inset,-.5+inset,1-2*inset,1-2*inset)
+   }
+   for(let j of [-.38,.38])line(c,[j,-.41],[j,.41],tone(61),.038);
+   disk(c,0,0,.055,tone(18));disk(c,0,0,.035,tone(72))
+  })
+ }
+ for(let x of [.385,1.615])for(let s of [-1,1]){
+  const z=.5+s*.47,y=wheelR-deckHeight,angle=-travel/wheelR;
+  const edge=(t,w)=>[x+wheelR*Math.cos(t),y+wheelR*Math.sin(t),z+w];
+  for(let k=0;k<20;k++){
+   const l=k*TAU/20+angle,r=(k+1)*TAU/20+angle;
+   if(Math.cos((l+r)/2)*dx[2]+Math.sin((l+r)/2)*dy[2]<=0)continue;
+   quad([edge(l,-.098),edge(r,-.098),edge(r,.098),edge(l,.098)],k%2?'#293754':'#172341','#0c1229')
+  }
+  const front=dz[2]>=0?1:-1;
+  planar(point(x,y,z+front*.099),dx,dy,()=>{
+   disk(c,0,0,wheelR,'#070e22');disk(c,0,0,.215,'#394558');
+   disk(c,0,0,.197,'#11182d');disk(c,0,0,.161,'#e1efff');
+   disk(c,0,0,.139,'#637ca2');disk(c,0,0,.115,tone(31));
+   c.rotate(angle);
+   for(let k=0;k<5;k++){
+    c.rotate(TAU/5);line(c,[.05,0],[.117,0],'#d8eaff',.022)
+   }
+   disk(c,0,0,.068,'#fff2bc');disk(c,0,0,.05,'#ffaa28');disk(c,0,0,.025,'#65312d')
+  },.004)
+ }
+ c.save();c.lineJoin='round';c.lineCap='round';
+ for(const piece of pieces.sort((a,b)=>a.depth-b.depth))piece.fn();
+ c.restore()
+}
+function carIcon(){
+ const out=makeCanvas(154,116),c=out.getContext('2d');
+ const a=.34,b=.48;
+ const p=(x,z)=>[x*Math.cos(a)-z*Math.sin(a),(x*Math.sin(a)+z*Math.cos(a))*Math.sin(b),(x*Math.sin(a)+z*Math.cos(a))*Math.cos(b)];
+ c.translate(77,45);c.scale(56,56);
+ chassis(c,[p(-1,-.5),p(1,-.5),p(1,.5),p(-1,.5)],R);
+ return out.toDataURL()
+}
+
+// Seeded nebula and shaded planets; generated locally once per viewport.
+function night(){
+ const env=sizeCanvas($('#sky'));if(!env)return;
+ const {c,w,h}=env;let seed=8247;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ const noise=new Float32Array(65536);for(let i=0;i<65536;i++)noise[i]=rand();
+ function sample(x,y){
+  const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j),k=(i+256*j)&65535;
+  return (noise[k]*(1-u)+noise[(k+1)&65535]*u)*(1-v)+(noise[(k+256)&65535]*(1-u)+noise[(k+257)&65535]*u)*v
+ }
+ function turbulence(x,y){
+  let sum=0,a=.55;for(let i=0;i<6;i++){sum+=sample(x,y)*a;x=x*2.13+13;y=y*2.03-9;a*=.51}return sum
+ }
+ const W=Math.min(1200,Math.round(w)),H=Math.round(W*h/w),b=makeCanvas(W,H),bc=b.getContext('2d'),img=bc.createImageData(W,H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const u=x/W,v=y/H,k=(x+y*W)*4;
+  const cloud=turbulence(u*5,v*5),wisps=turbulence(u*8+cloud*3,v*8+cloud*2);
+  const r=Math.pow(cloud*.7+wisps*.5,3);
+  const belt=Math.exp(-Math.pow((v-.68+.28*u+.14*Math.sin(5*u+1)+.15*(wisps-.5))/.22,2))*(.32+1.9*r);
+  const aura=Math.exp(-((u-.5)**2/.22+(v-.61)**2/.14));
+  const fade=clamp((1-v)*4.6);
+  const right=clamp(u*1.4-.22);
+  const grain=(rand()-.5)*3;
+  img.data[k]=5+grain+(7*r+9*aura+(7+58*right)*belt)*fade;
+  img.data[k+1]=10+grain+(10*r+28*aura+(36-19*right)*belt)*fade;
+  img.data[k+2]=30+grain+(25*r+61*aura+77*belt)*fade;img.data[k+3]=255
+ }
+ bc.putImageData(img,0,0);c.drawImage(b,0,0,w,h);
+ c.save();c.globalCompositeOperation='lighter';
+ for(let i=0;i<w*h/680;i++){
+  const x=rand()*w,y=rand()*h*.93,sz=rand()**7+.26;
+  c.globalAlpha=(.24+rand()*.72)*clamp((.96-y/h)*3);
+  disk(c,x,y,sz,rand()<.4?'#87b8fd':'#ebf5ff');
+  if(i%19===0){glow(c,x,y,5,5,'#71a0ff',.6);glow(c,x,y,sz*1.2,5+sz*3,'#c1e6ff',.86);glow(c,x,y,5+sz*3,sz*1.2,'#d4f4ff',.86)}
+ }
+ for(let [u,v,s] of [[.35,.19,.9],[.92,.48,.63],[.09,.61,1.3],[.65,.09,.68]]){
+  const x=u*w,y=v*h,l=w*.09*s;
+  line(c,[x,y],[x+l,y-l*.52],gradient(c.createLinearGradient(x,y,x+l,y-l*.52),['#afebff99','#7279ff00']),1.15);
+  glow(c,x,y,3,3,'#bbd9ff',.8)
+ }
+ c.restore();
+ function planet(x,y,r,ringed){
+  c.save();c.translate(x,y);c.rotate(ringed?-.32:.36);
+  c.globalCompositeOperation='screen';
+  glow(c,0,0,r*1.7,r*1.7,ringed?'#6869e6':'#318ce9',.6);
+  c.globalCompositeOperation='source-over';
+  function rings(front){
+   for(let k=0;k<40;k++){
+    const a=1.28+k*.018;
+    c.beginPath();c.ellipse(0,0,r*a,r*a*.179,0,front?0:Math.PI,front?Math.PI:TAU);
+    c.lineWidth=.02*r;c.strokeStyle='rgba(177,170,255,'+((k===30?.8:rand()*.5)*Math.sin(k/40*Math.PI))+')';c.stroke()
+   }
+  }
+  if(ringed)rings(false);
+  const n=280,surf=makeCanvas(n,n),sc=surf.getContext('2d'),pix=sc.createImageData(n,n);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const u=i*2/n-1,v=j*2/n-1,s=u*u+v*v;if(s>1)continue;
+   const z=Math.sqrt(1-s),k=(i+j*n)*4,band=turbulence(5*u,26*v+3*z);
+   const lit=clamp(-u*.65-v*.64+.16*z),edge=Math.pow(1-z,3)*(.24+lit);
+   const a=lit*(.54+band*.65);
+   pix.data[k]=16+a*(ringed?115:35)+edge*115;pix.data[k+1]=22+a*(ringed?90:137)+edge*145;pix.data[k+2]=63+a*193+edge*168;pix.data[k+3]=255;
+  }
+  sc.putImageData(pix,0,0);c.drawImage(surf,-r,-r,r*2,r*2);
+  if(ringed)rings(true);c.restore()
+ }
+ const small=w<700;
+ planet(w*(small?.83:.852),h*(small?.269:.23),Math.min(w*.046,h*.068)*(small?1.28:1),true);
+ if(!small)planet(w*.113,h*.598,Math.min(w*.015,h*.024),false);
+}
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const paths={
+ full:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
+ shrink:'M3 9h6V3m6 0v6h6M9 21v-6H3m12 6v-6h6',
+ orbit:'M7 8a7.5 7.5 0 1 1-2 7m-1-4 3-3-4-1M2 15c5 1 15-3 19-6 4-4-1-4-2-4',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ step:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 5v14M6 9h3m-3 4h3m6-4h3m-3 4h3"/>',
+ skipback:'M5 5v14M20 5 9 12l11 7z',skip:'M19 5v14M4 5l11 7-11 7z',
+ expand:'M3 5l9-4 9 4-9 4ZM3 19l9-4 9 4-9 4ZM3 10v4m18-4v4m-9-3v2',
+ crown:'M4 17 2 6l5 4 5-7 5 7 5-4-2 11ZM5 21h14',
+ list:'M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1',
+ bulb:'M9 21h6m-6-4c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Z',
+
+ grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+ heart:'M20.7 5.8a5.35 5.35 0 0 0-7.6 0L12 6.9l-1.1-1.1a5.38 5.38 0 0 0-7.6 7.6L12 21.6l8.7-8.2a5.36 5.36 0 0 0 0-7.6Z',
+ blocks:'M12 2 2 7.5l10 5.6 10-5.6zM2 7.5v10L12 23l10-5.5v-10M12 13v10M7 5l10 5.5',
+ star:'M12 2 15 8.4l7 .8-5.1 4.9 1.4 7L12 17.6l-6.3 3.5 1.4-7L2 9.2l7-.8Z',
+ left:'M15 5 8 12l7 7',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',arrow:'M3 12h17m-7-7 7 7-7 7',
+ sliders:'M3 6h4m4 0h10M3 17h10m4 0h4M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ search:'M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+ castle:'M2 21V7h3v3h3V7h2v6h4V7h2v3h3V7h3v14ZM9 21v-3a3 3 0 0 1 6 0v3M12 12V2l5 2-5 2',
+ car:'M2 16v-4l2-1 3-5h9l3 5 3 1v5h-3M9 17h6M4 17H2M4 11h15M9 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M20 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+ paw:'<g fill="currentColor" stroke="none"><ellipse cx="4" cy="10" rx="2.5" ry="3.2"/><ellipse cx="9" cy="5" rx="2.4" ry="3.1"/><ellipse cx="15" cy="5" rx="2.4" ry="3.1"/><ellipse cx="20" cy="10" rx="2.5" ry="3.2"/><path d="M5 18Q5 16 9 12Q12 8 15 12Q21 17 19 20Q18 22 14 21Q12 20 10 21Q5 23 5 18"/></g>',
+ rocket:'M7 13Q11 2 22 2Q22 13 11 17ZM8 11l-6-1 4-4 5 .3m2 10.7 1 5 4-4-.4-5M7 17l-4 4M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+ art:'M12 2l5 8H7ZM3 14h7v7H3ZM22 17.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ x:'M5 5l14 14M5 19 19 5',minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+ reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7',turn:'M8 10 3 14l5 4m-4-4c18 2 22-7 8-7q-8 0-9 3M12 4v3m0 7v6',
+ pause:'M8 5v14M16 5v14',play:'M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z',check:'M4 12l5 5 11-11'
+};
+function icon(name,size=20){
+ let p=paths[name];return '<svg aria-hidden="true" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(p.startsWith('<')?p:'<path d="'+p+'"/>')+'</svg>'
+}
+$$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
+function grade(l){
+ return '<span class="grade"><i class="bars" style="--tone:'+['','#1abb8d','#4785ff','#ff9426','#a55fe5','#ffbc46'][l]+'">'+[1,2,3,4].map(i=>'<b class="'+(i>l?'off':'')+'"></b>').join('')+'</i>'+levels[l]+'</span>'
+}
+const swatches=new Map();
+function swatch(i,finish=1){
+ const id=i+'/'+finish;
+ if(i===CART&&!swatches.has(id))swatches.set(id,carIcon());
+ if(!swatches.has(id)){
+  const h=[SLOT,HALF,RAIL].includes(i)?.5:1;
+  const v=i===BIG?[[0,0,0],[2,0,0],[2,2,0],[0,2,0]]:i===1?[[0,0,0],[1,0,0],[.5,H,0]]:i===3?[[0,0,0],[1,0,0],[.5,L,0]]:i===2||i===SECTOR?[[0,0,0],[1,0,0],[0,1,0]]:[[0,0,0],[1,0,0],[1,h,0],[0,h,0]];
+  const demo={v,shape:i,col:[B,R,Y,G,A,B,P,M,O,O,O,Y,B][i],finish};
+  const prev=materialStyle;materialStyle=finish;const tx=surface(demo,1);materialStyle=prev;const out=makeCanvas(110,110),ctx=out.getContext('2d');
+  const size=107/Math.max(tx.img.width,tx.img.height);
+  ctx.translate(55,55);ctx.scale(size,-size);ctx.drawImage(tx.img,-tx.img.width/2,-tx.img.height/2);
+  swatches.set(id,out.toDataURL())
+ }
+ return swatches.get(id)
+}
+function parts(i){return '<img class="partIcon" alt="" src="'+swatch(i)+'">'}
+const storage={get(key,def){try{return JSON.parse(localStorage.getItem('tiles-'+key))||def}catch{return def}},save(key,value){try{localStorage.setItem('tiles-'+key,JSON.stringify(value))}catch{}}};
+materialStyle=Number(storage.get('finish',0));
+const oldStock=storage.get('inventory',[]);
+const knownStock=()=>stock.some(n=>n!=null);
+let likes=new Set(storage.get('likes',[])),stock=storage.get('shape-stock',shapes.map((_,i)=>oldStock[i]||null));
+const order=[...models.slice(40),...models.slice(36,40),...models.slice(28,36),...models.slice(20,28),...models.slice(0,20)];
+let theme=0,level=0,favs=false,index=0,current,step=0,focusShape=-1,stepFocus=-1;
+let yaw,pitch,zoom,pan,expansion=0,target=0,turning=false,playing=false,playhead=null,speed=1,request=0,last=0,follow=false;
+let driving=false,rideTime=0;
+const amount=m=>m.tiles.length+(m.counts[CART]?' 件':' 片');
+function drive(on,reset=false){
+ driving=on;if(reset)rideTime=0;
+ $('#drive').setAttribute('aria-pressed',on);
+ $('#drive').innerHTML=icon(on?'pause':'car',18)+(on?'停车':'发车');queue()
+}
+$('#drive').onclick=()=>{if(!driving){explode(false);expansion=0;clearFocus()}drive(!driving)};
+const canvas=$('#space'),library=$('#library'),motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){
+ let dir=yaw,tilt=pitch,size=zoom,move=pan;
+ if(playhead!=null&&follow&&motionOK){
+  const t=playhead/current.duration;
+  if(!current.flat){
+   dir+=Math.sin(t*TAU*1.5)*.62;
+   tilt+=(1-t)*.36;
+   size*=1+.08*Math.sin(t*Math.PI);
+  }
+ }
+ render(canvas,current,dir,tilt,size,move,playhead,step,step?stepFocus:focusShape,expansion,false,(current.run||0)*Math.sin(rideTime))
+}
+function queue(){if(!request)request=requestAnimationFrame(frame)}
+function frame(now){
+ request=0;
+ let dt=last?clamp((now-last)/1000,0,.12):0;last=now;
+ if(playing){
+  playhead=Math.min(current.duration,playhead+dt*speed);
+  const chapter=chapterAt(current,playhead);
+  if(chapter!==step){step=chapter;stepInfo()}
+  clock();
+  if(playhead>=current.duration)pause()
+ }
+ if(driving)rideTime+=dt*(current.id===40?.72:1.25);
+ if(turning)yaw+=dt*.24;
+ if(expansion!==target){
+  expansion+=(target-expansion)*(1-Math.exp(-9*dt));
+  if(Math.abs(target-expansion)<.003||!motionOK)expansion=target
+ }
+ draw();
+ if(driving||turning||playing||expansion!==target)queue();else last=0
+}
+function orbit(on){turning=on;$('#orbit').setAttribute('aria-pressed',on);queue()}
+function explode(on){if(on)drive(false,true);target=on?1:0;$('#explode').setAttribute('aria-pressed',on);queue()}
+function clearFocus(){focusShape=-1;$('#unfocus').hidden=true}
+$('#unfocus').onclick=()=>{clearFocus();queue()};
+function resetView(n=0){
+ follow=false;orbit(false);drive(false,true);
+ const options=current.flat?[[.28,.28],[0,0],[Math.PI,0],[.95,.22]]:[current.view,[0,0],[0,Math.PI/2],[Math.PI/2,0]];
+ [yaw,pitch]=options[n];zoom=1;pan=[0,0];$('#angleMenu').hidden=true;
+ if(!n){explode(false);clearFocus()}
+ queue()
+}
+function selectModel(n){
+ index=(n+order.length)%order.length;current=order[index];endBuild();expansion=0;resetView();
+ $('#featureName').textContent=current.name;
+ $('#drive').hidden=!current.run;
+ $('#heroGrade').innerHTML=(current.level===5?icon('crown',18):icon('star',16))+levels[current.level]+'级<span></span>'+themes[current.theme];
+ $('#stats').innerHTML='<b>'+current.tiles.length+'</b> '+(current.counts[CART]?'件':'片')+'<i></i><b>'+current.steps.length+'</b> 步<i></i><b>'+current.shapeCount+'</b> '+(current.counts[CART]?'种用料':'种片型');
+ $('#serial').innerHTML='<b>'+String(index+1).padStart(2,'0')+'</b> / '+order.length;
+ $('#star').innerHTML=icon('heart');like(current.id,$('#star'));
+ $$('#angleMenu button').forEach((b,i)=>b.textContent=(current.flat?['立体','正面','背面','斜看']:['立体','正面','俯视','侧面'])[i]);
+ $('#space').setAttribute('aria-label',current.name+' 三维模型，可拖动旋转，双指缩放，方向键调整角度');
+ queue()
+}
+$('#home').onclick=()=>selectModel(0);
+$('#prev').onclick=()=>selectModel(index-1);
+$('#next').onclick=()=>selectModel(index+1);
+$('#orbit').onclick=()=>orbit(!turning);
+$('#explode').onclick=()=>explode(!target);
+$('#reset').onclick=()=>resetView();
+$('#views').onclick=()=>$('#angleMenu').hidden=!$('#angleMenu').hidden;
+$$('#angleMenu button').forEach((b,i)=>b.onclick=()=>resetView(i));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#angleMenu,#views'))$('#angleMenu').hidden=true});
+$('#full').onclick=async()=>{
+ if(!document.fullscreenEnabled)document.body.classList.toggle('cinema');
+ else try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{document.body.classList.toggle('cinema')}
+ fullIcon()
+};
+function fullIcon(){
+ const full=document.fullscreenElement||document.body.classList.contains('cinema');
+ $('#full').innerHTML=icon(full?'shrink':'full');$('#full').title=full?'退出全屏':'全屏';$('#full').setAttribute('aria-label',$('#full').title)
+}
+document.addEventListener('fullscreenchange',fullIcon);
+function like(id,btn){const v=likes.has(id);btn.setAttribute('aria-pressed',v);btn.setAttribute('aria-label',(v?'取消收藏':'收藏')+models[id].name)}
+function toggleLike(id){
+ if(likes.has(id))likes.delete(id);else likes.add(id);
+ storage.save('likes',[...likes]);$('#star').innerHTML=icon('heart');like(current.id,$('#star'));
+ if(library.open){if(favs)gallery();else like(id,$('#save'+id))}
+}
+$('#star').onclick=()=>toggleLike(current.id);
+function show(dialog){drive(false);pause();orbit(false);dialog.showModal();dialog.scrollTop=0}
+$$('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+$$('dialog').forEach(d=>d.onclick=e=>{
+ const r=d.getBoundingClientRect();
+ if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
+});
+$('#themes').innerHTML=themes.map((t,i)=>'<button>'+icon(['grid','castle','car','paw','rocket','art'][i],18)+t+'</button>').join('');
+$('#level').innerHTML=levels.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('');
+$$('#themes button').forEach((b,i)=>b.onclick=()=>{theme=i;gallery()});
+$('#level').onchange=e=>{level=+e.target.value;gallery()};
+$('#shapeChoice').innerHTML='<option value="-1">全部片型</option>'+shapes.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');
+$('#search').oninput=$('#only').onchange=$('#shapeChoice').onchange=()=>gallery();
+function browse(liked=false,only=false){
+ theme=level=0;$('#shapeChoice').value=-1;favs=liked;$('#search').value='';$('#only').checked=only;$('#level').value=0;
+ $('#title').textContent=liked?'我的收藏':'模型库';
+ if(!library.open)show(library);gallery()
+}
+$('#browse').onclick=$('#empty button').onclick=()=>browse();
+$('#faves').onclick=()=>browse(true);
+const thumbnails=new IntersectionObserver(entries=>{
+ for(const {target:el,isIntersecting} of entries)if(isIntersecting&&el.isConnected){
+  const m=models[+el.dataset.id];render(el,m,...m.view,1,[0,0],null,0,-1,0,true)
+ }
+});
+function gallery(){
+ const phrase=$('#search').value.trim().replace(/大方块|大方片|大正方片/g,'大正方形').replace(/半宽长方片|半宽片|小长方片/g,'小长方形');
+ const shown=order.filter(m=>(+$("#shapeChoice").value<0||m.counts[+$("#shapeChoice").value]>0)&&(!favs||likes.has(m.id))&&(!theme||m.theme===theme)&&(!level||m.level===level)&&(!$('#only').checked||m.counts.every((n,i)=>stock[i]==null||stock[i]>=n))&&[m.name,themes[m.theme],...shapes.filter((t,i)=>m.counts[i])].some(t=>t.includes(phrase)));
+ $('#resultCount').textContent=shown.length+' 个模型';
+ $('#levelLabel').textContent=levels[level];
+ $('#stockFilter').hidden=!knownStock();
+ $$('#themes button').forEach((el,i)=>el.setAttribute('aria-pressed',theme===i));
+ thumbnails.disconnect();
+ $('#cards').innerHTML=shown.map(m=>'<article><button class="cardMain" data-id="'+m.id+'"><canvas aria-hidden="true" data-id="'+m.id+'" class="thumbnail"></canvas>'+grade(m.level)+'<strong>'+m.name+'</strong><small>'+amount(m)+' · '+m.steps.length+' 步 · '+m.shapeCount+' 种</small></button><button class="save" id="save'+m.id+'">'+icon('heart',18)+'</button></article>').join('');
+ $('#empty').hidden=shown.length>0;
+ $('#empty h3').textContent=favs&&!likes.size?'点一下爱心，收藏想搭的模型':'没有符合条件的模型';
+ $$('.cardMain').forEach(el=>{
+  const id=+el.dataset.id,btn=$('#save'+id);
+  el.onclick=()=>{library.close();selectModel(order.indexOf(models[id]))};like(id,btn);btn.onclick=()=>toggleLike(id);
+  thumbnails.observe(el.querySelector('canvas'))
+ })
+}
+function inventorySum(){
+ const filled=$$('#stockRows input').filter(el=>el.value!=='');
+ let total=filled.reduce((s,input)=>s+Number(input.value),0);
+ $('#stockSum').textContent=filled.length?filled.length+' 种 · '+total+' 件':'尚未填写'
+}
+$('#stockRows').oninput=inventorySum;
+const finishes=['混合片材','钻面彩窗','炫彩晶钻'];
+function openFinish(){
+ $('#finishes').innerHTML=finishes.map((name,k)=>'<button aria-pressed="'+(k===materialStyle)+'"><span><img alt="" src="'+swatch(0,k===2?2:1)+'"><img alt="" src="'+swatch(1,k===1?1:2)+'"></span>'+name+'</button>').join('');
+ $$('#finishes button').forEach((btn,i)=>btn.onclick=()=>{
+  materialStyle=i;storage.save('finish',i);
+  for(const m of models)for(const t of m.tiles)delete t.texture;
+  $('#finishName').textContent=finishes[i];$('#styleDialog').close();queue()
+ });
+ show($('#styleDialog'))
+}
+$('#finishName').textContent=finishes[materialStyle];
+$('#finishBtn').onclick=openFinish;
+$('#stockBtn').onclick=()=>{
+ $('#stockRows').innerHTML=shapes.map((s,i)=>'<label>'+parts(i)+s+'<input type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="—" value="'+(stock[i]??'')+'">'+(i===CART?'辆':'片')+'</label>').join('');
+ inventorySum();show($('#inventory'))
+};
+$('#clear').onclick=()=>{$$('#stockRows input').forEach(el=>el.value='');inventorySum()};
+$('#inventory form').onsubmit=e=>{
+ e.preventDefault();stock=$$('#stockRows input').map(el=>el.value===''?null:Number(el.value));
+ storage.save('shape-stock',stock);$('#inventory').close();browse(false,knownStock())
+};
+$('#listBtn').onclick=()=>{
+ const m=current;
+ const cars=m.counts[CART];
+ $('#partTitle').textContent=m.name+' · '+(cars?m.tiles.length-cars+' 片磁力片 + '+cars+' 辆底盘':m.shapeCount+' 种片型 · 共 '+amount(m));
+ $('#sizing').hidden=!cars&&!m.counts[BIG]&&!m.counts[HALF];
+ $('#sizing').textContent=['按小方片边长计算',m.counts[BIG]?'大正方形 2×2':'',m.counts[HALF]?'小长方形 1×½':'',cars?'底盘约 2×1':''].filter(Boolean).join('，')+'。';
+ $('#materials').innerHTML=m.counts.map((n,i)=>{
+  const lack=stock[i]!=null?Math.max(0,n-stock[i]):0;
+  return n?'<button class="mat" aria-pressed="'+(focusShape===i)+'" data-shape="'+i+'">'+parts(i)+'<span>'+shapes[i]+(lack?'<em>还差 '+lack+(i===CART?' 辆':' 片')+'</em>':'')+'</span><strong>× '+n+'</strong></button>':''
+ }).join('');
+ $('#tip p').textContent=m.tip||(m.flat?'平铺在桌面或地垫上，沿相邻的边依次拼合。':'在平整的地面上搭建。先围合底层，封好顶板再叠高，搭斜顶时请大人扶住两侧。');
+ $$('.mat').forEach(el=>el.onclick=()=>{
+  const i=+el.dataset.shape,v=focusShape===i;
+  $('#parts').close();endBuild();clearFocus();
+  if(!v){
+   focusShape=i;$('#unfocus').innerHTML=shapes[i]+' × '+m.counts[i]+icon('x',17);$('#unfocus').hidden=false
+  }
+  queue()
+ });
+ show($('#parts'))
+};
+function fmt(t){const sec=Math.floor(t+.001);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function clock(){
+ const t=playhead??current.chapters[step-1].landed;
+ $('#seek').value=t;$('#time').textContent=fmt(t)+' / '+fmt(current.duration);
+ $('#seek').style.setProperty('--progress',(t/current.duration*100)+'%')
+}
+function playLabel(){
+ const end=playhead!==null&&playhead>=current.duration;
+ $('#play').innerHTML=icon(playing?'pause':end?'reset':'play',20);
+ $('#play').setAttribute('aria-label',playing?'暂停':end?'重播':'播放');
+}
+function pause(){playing=false;if(current)playLabel()}
+function stepParts(pieces){
+ const totals=counts(pieces),types=totals.filter(Boolean).length;
+ const bar=$('#needed');
+ bar.classList.toggle('crowded',types>=3);bar.classList.toggle('many',types>4);
+ bar.innerHTML='<small>本步新增</small>'+totals.map((n,i)=>{
+  if(!n)return '';
+  const label=shapes[i]+' × '+n;
+  return '<button data-shape="'+i+'" aria-label="查看本步的'+label+'" title="'+label+'" aria-pressed="false">'+parts(i)+'<span>'+shapes[i]+'</span><b>×'+n+'</b></button>'
+ }).join('');
+}
+$('#needed').onclick=e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ const i=+btn.dataset.shape;
+ detach();pause();playhead=null;clock();
+ stepFocus=stepFocus===i?-1:i;
+ $$('#needed button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.shape===stepFocus));
+ queue()
+};
+function stepInfo(){
+ stepFocus=-1;
+ document.body.classList.toggle('building',!!step);$('#normal').hidden=!!step;$('#movie').hidden=!step;
+ if(!step)return;
+ $('#back').disabled=step===1;$('#forward').disabled=step===current.steps.length;
+ $('#task').textContent=current.steps[step-1];
+ $('#stepLabel').textContent='第 '+step+' / '+current.steps.length+' 步';
+ stepParts(current.chapters[step-1].pieces);
+ $('#seek').max=current.duration;clock();playLabel()
+}
+function endBuild(){
+ pause();step=0;playhead=null;follow=false;stepInfo();queue()
+}
+function toStep(n){
+ pause();playhead=null;step=clamp(n,1,current.steps.length);follow=false;stepInfo();queue()
+}
+function playMovie(){
+ if(playing){pause();return}
+ if(playhead===null)playhead=current.chapters[step-1].start;
+ if(playhead>=current.duration)playhead=0;
+ step=chapterAt(current,playhead);playing=true;stepInfo();queue()
+}
+function begin(auto){
+ resetView();expansion=0;toStep(1);follow=auto;
+ if(!auto&&!current.flat)pitch=Math.max(.54,pitch);
+ if(auto)playMovie()
+}
+$('#auto').onclick=()=>begin(true);$('#manual').onclick=()=>begin(false);
+$('#play').onclick=playMovie;$('#back').onclick=()=>toStep(step-1);$('#forward').onclick=()=>toStep(step+1);
+$('#finish').onclick=()=>{endBuild();resetView()};
+$('#speed').onclick=()=>{speed=speed===1?1.5:speed===1.5?2:speed===2?.5:1;$('#speed').textContent=speed+'×'};
+$('#seek').oninput=e=>{pause();playhead=+e.target.value;step=chapterAt(current,playhead);stepInfo();queue()};
+$('#steps').onclick=()=>{
+ $('#chapters').innerHTML=current.steps.map((s,i)=>'<button aria-pressed="'+(i+1===step)+'">'+(i+1)+' · '+s+'</button>').join('');
+ $$('#chapters button').forEach((b,i)=>b.onclick=()=>{$('#chapterList').close();toStep(i+1)});
+ show($('#chapterList'));$('#chapters [aria-pressed=true]').scrollIntoView({block:'center'})
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();orbit(false);drive(false)}});
+function detach(){
+ if(follow&&playhead!=null&&motionOK){
+  const t=playhead/current.duration;
+  if(!current.flat){yaw+=Math.sin(t*TAU*1.5)*.62;pitch+=(1-t)*.36;zoom*=1+.08*Math.sin(t*Math.PI)}
+ }
+ follow=false;orbit(false)
+}
+function scale(f){detach();zoom=clamp(zoom*f,.52,4.2);queue()}
+$('#shrink').onclick=()=>scale(1/1.2);$('#enlarge').onclick=()=>scale(1.2);
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0014))};
+let points=new Map();
+const dist=()=>{let [p,q]=points.values();return Math.hypot(p[0]-q[0],p[1]-q[1])};
+function rotate(dx,dy){detach();yaw+=dx;pitch+=dy;queue()}
+canvas.onpointerdown=e=>{detach();canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY])};
+canvas.onlostpointercapture=e=>points.delete(e.pointerId);
+canvas.onpointermove=e=>{
+ const prev=points.get(e.pointerId);if(!prev)return;
+ let dx=e.clientX-prev[0],dy=e.clientY-prev[1],dual=points.size===2,len=dual?dist():0;
+ points.set(e.pointerId,[e.clientX,e.clientY]);
+ if(dual||e.shiftKey){
+  if(dual&&len>0)scale(dist()/len);
+  pan=pan.map((v,i)=>{const limit=(i?canvas.clientHeight:canvas.clientWidth)*zoom*.42;return clamp(v+(i?dy:dx)/(dual?2:1),-limit,limit)});queue()
+ }else rotate(-dx*.009,dy*.009)
+};
+canvas.onkeydown=e=>{
+ const d={ArrowLeft:[.15,0],ArrowRight:[-.15,0],ArrowDown:[0,.15],ArrowUp:[0,-.15]}[e.key];
+ if(d){e.preventDefault();rotate(...d)}
+ if(e.key===' '){e.preventDefault();if(step)playMovie();else begin(true)}
+};
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||$('dialog[open]'))return;
+ if(!$('#angleMenu').hidden)$('#angleMenu').hidden=true;
+ else if(step)endBuild();else if(focusShape>=0){clearFocus();queue()}else{document.body.classList.remove('cinema');fullIcon();resetView()}
+});
+selectModel(0);
+let resizeTimer;
+window.addEventListener('resize',()=>{queue();clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{night();if(library.open)gallery()},140)});
+night();
+</script>
+</body>
+</html>
