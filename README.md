@@ -48,6 +48,12 @@ python3 -m http.server 3000 --directory site
 
 检查脚本核对片型边长、共边连接、面片重叠、用料和步骤。它还检查车厢是否超出底盘、挂钩间距和行车净空，并对传奇级和部分其他立体模型验证支撑顺序。
 
+## 自动部署
+
+推送到 `main` 后，[Deploy Magtiles](.github/workflows/deploy.yml) 会检查模型、重新构建 `site/index.html`，再通过 SSH 发布。也可以在 GitHub Actions 中选择 `main` 手动运行。工作流会下载线上页面，与本次构建逐字节比对。
+
+GitHub 环境 `hermes` 仅允许 `main` 部署，使用变量 `SITE_URL` 和密钥 `SSH_HOST`、`SSH_KNOWN_HOSTS`、`SSH_PRIVATE_KEY`。服务器上 `magtiles` 用户的部署公钥绑定了强制命令 [ops/publish.py](ops/publish.py)，校验成功后原子替换首页。修改此脚本时需单独更新服务器上的 `/usr/local/bin/magtiles-publish`。
+
 ## 实物搭建
 
 大方片按 2×2、小长方形按 1×½、底盘按约 2×1 建模。扇形半径为 1，长三角顶角按 30° 示意。轮高、挂钩间隙和异形窗框是近似值，搭建前请核对实际尺寸与吸附边。几何检查使用零厚度面片，不能验证磁力、摩擦、承重和抗倾倒能力。

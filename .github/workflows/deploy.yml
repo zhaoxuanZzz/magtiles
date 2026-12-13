@@ -1,0 +1,66 @@
+name: Deploy Magtiles
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: magtiles-hermes
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: hermes
+      url: ${{ steps.verify.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check models and build the standalone page
+        run: |
+          node check-models.cjs
+          python3 build.py
+          test -s site/index.html
+
+      - name: Publish the current main revision
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          latest=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::error::This revision has been superseded on main."
+            exit 1
+          fi
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$keys/id"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$keys/known_hosts"
+          unset SSH_PRIVATE_KEY
+          digest=$(sha256sum site/index.html | cut -d' ' -f1)
+          ssh -T -i "$keys/id" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o ConnectTimeout=20 -o ConnectionAttempts=3 -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$keys/known_hosts" \
+            "magtiles@$SSH_HOST" "publish $digest" < site/index.html
+
+      - name: Check the live page against the build
+        id: verify
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            --max-time 30 "$SITE_URL" -o "$RUNNER_TEMP/live.html"
+          cmp site/index.html "$RUNNER_TEMP/live.html"
+          echo "url=$SITE_URL" >> "$GITHUB_OUTPUT"
