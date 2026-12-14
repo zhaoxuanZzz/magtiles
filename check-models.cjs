@@ -2,9 +2,9 @@
 const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-const {models,shapes,L,counts,CART,BIG,hitchGap,deckHeight,groupPose}=vm.runInNewContext(
- ['models','vehicles','assembly','collection'].map(file=>fs.readFileSync('studio/'+file+'.js','utf8')).join('\n')+
- '\n;({models,shapes,L,counts,CART,BIG,hitchGap,deckHeight,groupPose})'
+const {models,shapes,L,counts,CART,BIG,hitchGap,deckHeight,groupPose,PORT,BALL,isTrack,trackCenters,trackSection,tubeRadius,ballRadius,rollAt}=vm.runInNewContext(
+ ['models','vehicles','assembly','collection','tracks'].map(file=>fs.readFileSync('studio/'+file+'.js','utf8')).join('\n')+
+ '\n;({models,shapes,L,counts,CART,BIG,hitchGap,deckHeight,groupPose,PORT,BALL,isTrack,trackCenters,trackSection,tubeRadius,ballRadius,rollAt})'
 );
 const key=p=>p.map(x=>Math.round(x*1e5)).join(',');
 const key2=ab=>ab.map(key).sort().join('|');
@@ -13,8 +13,8 @@ const pairs=p=>p.map((v,i)=>[v,p[(i+1)%p.length]]);
 // A sector has two magnetic radii. The arc itself is not an attaching edge.
 const edgesOf=t=>pairs(t.v).filter((_,i)=>t.shape!==10||i!==1);
 const unit=[1,1,1,1],half=[.5,.5,1,1],long=Math.hypot(.5,L);
-const lengths=[unit,[1,1,1],[1,1,Math.SQRT2],[1,long,long],unit,unit,unit,unit,half,half,[1,1],half,[2,2,2,2],[1,1,2,2]];
-assert.equal(lengths.length,shapes.length);
+const lengths=[unit,[1,1,1],[1,1,Math.SQRT2],[1,long,long],unit,unit,unit,unit,half,half,[1,1],half,[2,2,2,2],[1,1,2,2],unit];
+assert.equal(lengths.length,PORT+1);
 // Two-unit edges have two sets of magnet positions. Keep the geometric
 // perimeter intact, but compare the individual unit segments at each join.
 function attachments(t){
@@ -24,11 +24,89 @@ function attachments(t){
   return [[a,mid],[mid,b]]
  })
 }
+function railChecks(m,neighbors){
+ const join=(i,j)=>{neighbors[i].add(j);neighbors[j].add(i)};
+ const sockets=m.tiles.filter(t=>t.shape===PORT&&!t.feed).sort((a,b)=>a.port-b.port);
+ const rails=m.tiles.filter(isTrack).sort((a,b)=>a.section-b.section);
+ const ball=m.tiles.find(t=>t.shape===BALL);
+ assert.equal(sockets.length,rails.length+1);
+ assert.equal(m.counts[BALL],1);
+ const plates=m.tiles.filter(t=>t.shape<=PORT).map(t=>({t,...poly(t)}));
+ const ground=Math.min(...plates.map(f=>f.min[1]));
+ function clearance(p,r,where,panels=plates){
+  for(const {min,max,t} of panels){
+   const distance=Math.hypot(...p.map((n,k)=>Math.max(0,min[k]-n,n-max[k])));
+   if(distance>=r-eps)continue;
+   if(t.shape===PORT){
+    const radial=Math.hypot(...p.map((n,k)=>eq(min[k],max[k])?0:n-(min[k]+max[k])/2));
+    if(radial+Math.sqrt(Math.max(0,r*r-distance*distance))<.345)continue
+   }
+   assert.fail(m.name+' '+where+' hits panel '+JSON.stringify([p,t.shape,min,max]))
+  }
+ }
+ for(const [i,t] of rails.entries()){
+  assert.equal(t.section,i);
+  const path=trackCenters(t);
+  const {v}=trackSection(path[0],tDir(sockets[i],path),t.shape,t.bend);
+  assert.equal(v.length,t.v.length);
+  v.forEach((p,k)=>assert.equal(key(p),key(t.v[k]),m.name+' section geometry '+i));
+  for(let j of [0,1]){
+   const panel=sockets[i+j],p=panel.v[0].map((n,k)=>(n+panel.v[2][k])/2);
+   assert.equal(key(p),key(j?path.at(-1):path[0]),m.name+' socket '+(i+j));
+   join(m.tiles.indexOf(t),m.tiles.indexOf(panel))
+  }
+  for(const p of path)clearance(p,tubeRadius,'channel '+i);
+  for(const other of rails.slice(0,Math.max(0,i-1)))for(const p of path)for(const q of trackCenters(other)){
+   assert(Math.hypot(...diff(p,q))>=tubeRadius*2-eps,m.name+' intersecting tracks')
+  }
+ }
+ // A prefitted run and its two sockets are moved together. Sample the
+ // open channel against older panels, and vice versa, along the lift.
+ for(const g of m.groups){
+  const channel=g.tiles.find(isTrack),old=plates.filter(f=>f.t.step<g.start);
+  const earlier=rails.filter(t=>t.step<g.start).flatMap(trackCenters);
+  const guides=trackCenters(channel);
+  for(let n=0;n<40;n++){
+   const pose=groupPose(g,n/40);
+   const moving=g.tiles.filter(t=>t.shape===PORT).map(t=>({t,...poly({...t,v:t.v.map(pose)})}));
+   for(const p of earlier)clearance(p,tubeRadius,g.name+' moving port',moving);
+   for(const p of guides.map(pose)){
+    clearance(p,tubeRadius,g.name+' moving channel',old);
+    // At either end a channel may meet a previously fitted neighbor.
+    for(const q of earlier)assert(Math.hypot(...diff(p,q))>=2*tubeRadius-eps,m.name+' moving tracks intersect')
+   }
+  }
+ }
+ function tDir(socket,path){
+  const axis=eq(socket.v[0][0],socket.v[1][0])?0:2;
+  const d=Math.sign(path[1][axis]-path[0][axis]);return axis?[0,d]:[d,0]
+ }
+ join(m.tiles.indexOf(ball),m.tiles.indexOf(rails[0]));
+ assert.equal(key(ball.v[0]),key(rollAt(m.ride,0).p));
+ let prior=-1;
+ for(const f of m.ride.frames){
+  assert(f.time>prior&&f.p.every(Number.isFinite),m.name+' invalid travel');
+  prior=f.time;clearance(f.p,ballRadius,'ball')
+ }
+ const end=rollAt(m.ride,m.ride.duration).p;
+ assert(eq(end[1],ground+ballRadius),m.name+' missing catch');
+ const tray=plates.find(({min,max})=>eq(max[1],ground)&&[0,2].every(k=>min[k]<=end[k]&&end[k]<=max[k]));
+ assert(tray&&attachments(tray.t).every(edge=>plates.some(({t,min,max})=>max[1]>ground&&
+  attachments(t).some(e=>key2(e)===key2(edge)))),m.name+' open catch box');
+ for(const {t,min,max} of plates)if(min[1]>ground+eps){
+  if(eq(min[1],max[1])){assert(attachments(t).filter(e=>m.tiles.some(q=>q.step<t.step&&q.shape<=PORT&&attachments(q).some(a=>key2(a)===key2(e)))).length>=2,m.name+" unsupported roof");continue}
+  const idx=m.tiles.indexOf(t);
+  for(const bottom of attachments(t).filter(e=>e.every(p=>eq(p[1],min[1]))))
+  assert([...neighbors[idx]].some(j=>m.tiles[j].shape<=PORT&&m.tiles[j].step<t.step&&
+   attachments(m.tiles[j]).some(edge=>key2(edge)===key2(bottom))),m.name+' unsupported pillar at '+min)
+ }
+}
 function check(m){
  const joins=new Map(),neighbors=m.tiles.map(()=>new Set());
  assert.deepEqual(m.counts,counts(m.tiles));
  assert.deepEqual([...new Set(m.tiles.map(t=>t.step))],Array.from({length:m.steps.length},(_,i)=>i+1).filter(i=>m.actions?.[i]?.type!=="join"),m.name);
  for(let [i,t] of m.tiles.entries()){
+  if(t.shape>PORT)continue;
   for(const [p,q] of attachments(t)){
    const k=key2([p,q]);
    if(!joins.has(k))joins.set(k,[]);
@@ -41,6 +119,7 @@ function check(m){
   const expected=lengths[t.shape];
   assert(ls.length===expected.length&&ls.every((n,j)=>eq(n,expected[j])),m.name+' invalid size of tile '+i);
  }
+ if(m.ride)railChecks(m,neighbors);
  const groups=new Set(m.tiles.map(t=>t.car));
  const carts=m.tiles.filter(t=>t.shape===CART);
  assert(carts.length<=2&&m.counts[BIG]<=1,m.name+' chassis or large plate budget');
@@ -69,7 +148,7 @@ function check(m){
   const [left,right]=carts.map(t=>t.v[0]);
   assert(eq(right[0]-left[0],2+hitchGap)&&eq(left[1],right[1])&&eq(left[2],right[2]),'hook mismatch')
  }
- const pp=m.tiles.map(poly);
+ const pp=m.tiles.map(t=>t.shape>PORT?null:poly(t));
  for(const g of m.groups||[]){
   const tag=m.name+' / '+g.name, ids=new Set(g.tiles.map(t=>m.tiles.indexOf(t)));
   const old=m.tiles.flatMap((t,i)=>t.step<g.start?[i]:[]);
@@ -91,13 +170,14 @@ function check(m){
     assert(eq(Math.hypot(...diff(p,points[0])),Math.hypot(...diff(pose(p),pose(points[0])))),tag+' joint deformation');
    }
    for(const i of ids){
+    if(!pp[i])continue;
     const tile=m.tiles[i],moving=poly({...tile,v:tile.v.map(pose)});
-    for(const j of old)assert(!intersects(moving,pp[j]),tag+' intersects at '+n+'/40, tiles '+i+' and '+j);
+    for(const j of old)if(pp[j])assert(!intersects(moving,pp[j]),tag+' intersects at '+n+'/40, tiles '+i+' and '+j);
    }
   }
  }
  for(let i=0;i<pp.length;i++)for(let j=0;j<i;j++){
-  assert(!intersects(pp[i],pp[j]),m.name+' overlap '+i+' and '+j)
+  if(pp[i]&&pp[j])assert(!intersects(pp[i],pp[j]),m.name+' overlap '+i+' and '+j)
  }
 }
 // Approximate the outside perimeter of each molded shape as a convex face.
@@ -132,7 +212,7 @@ const intersects=(a,b)=>{
 for(const model of models)check(model);
 // For rectilinear tower models, test the order of attachment using the edges
 // of the walls and slabs below. This does not test magnet forces or balance.
-for(const m of models.filter(m=>m.level===5||['月牙拱廊','彩窗观光车','极光车库','橘子小货车','双城小火车'].includes(m.name))){
+for(const m of models.filter(m=>(m.level===5&&!m.ride)||['月牙拱廊','彩窗观光车','极光车库','橘子小货车','双城小火车'].includes(m.name))){
  const y0=Math.min(...m.tiles.flatMap(t=>t.v.map(p=>p[1]-(t.shape===CART?deckHeight:0)))),to=v=>Math.round((v[1]-y0)*1e5)/1e5;
  const divider=new Set(),bridge=new Set(),posts=new Set(),down=new Set(),edges=new Set();
  for(const tile of m.tiles){

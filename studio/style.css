@@ -369,3 +369,37 @@ header{top:9px}#home{font-size:17px}#home svg{width:30px;height:32px}nav button{
  .building .intro{display:none}
  .building #needed:has(#rejoin){display:flex}
 }
+#rides,#railControls button{padding-inline:14px;gap:6px;height:40px;border-radius:24px}
+#rides{color:#ffde92;background:#583914bf;border-color:#f9af4470}
+#rides:hover{background:#764819}
+#railControls{display:flex;gap:7px}
+#railControls button[aria-pressed=true]{background:#17587b;border-color:#6fe7ff;color:#cdffff}
+.railMode #extras #drive{background:linear-gradient(120deg,#fff0a5,#ffbd44);color:#482603;font-weight:800;border-color:#fff3b5;box-shadow:0 0 26px #ffa31b40}
+.railMode #drive svg:has(path[d^='M6 4']){fill:currentColor}
+@media(min-width:700px) and (max-width:1130px){
+ #extras button,#extras #drive,#railControls button{font-size:12px;padding-inline:10px;height:33px}
+}
+@media(max-width:699px){
+ #railControls{gap:5px}
+ #extras #rides,#extras #railControls button{height:32px;padding-inline:9px}
+ #extras #rides svg{width:15px}
+}
+@media(max-width:365px){
+ #extras #drive,#extras #rides,#extras #learn{padding-inline:7px;font-size:11px;gap:3px}
+}
+@media(max-width:930px){
+ #themes button:last-child{grid-column:3;grid-row:1}
+}
+@media(orientation:landscape) and (max-height:575px){
+ #extras #rides,#extras #railControls button{height:29px}
+}
+#railControls{align-items:center}
+#railSeek{pointer-events:auto;position:absolute;top:calc(100% + 5px);margin:0;left:4px;width:calc(100% - 8px);height:26px;appearance:none;background:transparent;cursor:pointer;accent-color:#ffcb52}
+#railSeek::-webkit-slider-runnable-track{background:linear-gradient(90deg,#ffd061 var(--progress),#aac3fa57 var(--progress));height:5px;border-radius:8px}
+#railSeek::-webkit-slider-thumb{appearance:none;border-radius:50%;width:14px;height:14px;background:#ffe48d;box-shadow:0 0 8px #ffb62e99;margin-top:-4.5px}
+@media(max-width:699px) and (orientation:portrait){
+ #railSeek{position:static;width:clamp(51px,calc(100vw - 281px),150px);margin:0 0 0 5px}
+}
+@media(max-height:575px) and (orientation:landscape){
+ #railSeek{top:calc(100% + 1px)}
+}

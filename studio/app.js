@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const paths={
+ track:'<circle cx="7" cy="5" r="3"/><path d="M2 10h16a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h14"/>',
  full:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
  shrink:'M3 9h6V3m6 0v6h6M9 21v-6H3m12 6v-6h6',
  orbit:'M7 8a7.5 7.5 0 1 1-2 7m-1-4 3-3-4-1M2 15c5 1 15-3 19-6 4-4-1-4-2-4',
@@ -37,11 +38,12 @@ function grade(l){
 const swatches=new Map();
 function swatch(i,finish=1){
  const id=i+'/'+finish;
+ if(i>PORT&&!swatches.has(id))swatches.set(id,trackIcon(i));
  if(i===CART&&!swatches.has(id))swatches.set(id,carIcon());
  if(!swatches.has(id)){
   const h=[SLOT,HALF,RAIL].includes(i)?.5:1;
   const v=i===BIG?[[0,0,0],[2,0,0],[2,2,0],[0,2,0]]:i===1?[[0,0,0],[1,0,0],[.5,H,0]]:i===3?[[0,0,0],[1,0,0],[.5,L,0]]:i===2||i===SECTOR?[[0,0,0],[1,0,0],[0,1,0]]:[[0,0,0],[1,0,0],[1,h,0],[0,h,0]];
-  const demo={v,shape:i,col:[B,R,Y,G,A,B,P,M,O,O,O,Y,B][i],finish};
+  const demo={v,shape:i,col:[B,R,Y,G,A,B,P,M,O,O,O,Y,B,B,P][i],finish};
   const prev=materialStyle;materialStyle=finish;const tx=surface(demo,1);materialStyle=prev;const out=makeCanvas(110,110),ctx=out.getContext('2d');
   const size=107/Math.max(tx.img.width,tx.img.height);
   ctx.translate(55,55);ctx.scale(size,-size);ctx.drawImage(tx.img,-tx.img.width/2,-tx.img.height/2);
@@ -53,19 +55,35 @@ function parts(i){return '<img class="partIcon" alt="" src="'+swatch(i)+'">'}
 const storage={get(key,def){try{return JSON.parse(localStorage.getItem('tiles-'+key))||def}catch{return def}},save(key,value){try{localStorage.setItem('tiles-'+key,JSON.stringify(value))}catch{}}};
 materialStyle=Number(storage.get('finish',0));
 const oldStock=storage.get('inventory',[]);
+const units=i=>i===CART?'辆':i===BALL?'个':i>PORT?'段':'片';
 const knownStock=()=>stock.some(n=>n!=null);
 let likes=new Set(storage.get('likes',[])),stock=storage.get('shape-stock',shapes.map((_,i)=>oldStock[i]||null));
-const order=[models[40],models[45],models[59],...models.slice(60),...models.slice(46,59),...models.slice(41,45),...models.slice(36,40),...models.slice(28,36),...models.slice(20,28),...models.slice(0,20)];
+stock=shapes.map((_,i)=>stock[i]??null);
+const order=[models[40],models[65],models[45],models[59],...models.slice(60,65),...models.slice(66),...models.slice(46,59),...models.slice(41,45),...models.slice(36,40),...models.slice(28,36),...models.slice(20,28),...models.slice(0,20)];
 let theme=0,level=0,favs=false,index=0,current,step=0,focusShape=-1,stepFocus=-1;
 let yaw,pitch,zoom,pan,expansion=0,target=0,turning=false,playing=false,playhead=null,speed=1,request=0,last=0,follow=false;
 let driving=false,rideTime=0,stopAt=null;
-const amount=m=>m.tiles.length+(m.counts[CART]?' 件':' 片');
+let slow=false,trace=false;
+const amount=m=>m.tiles.length+(m.counts[CART]||m.ride?' 件':' 片');
 function drive(on,reset=false){
  driving=on;if(reset)rideTime=0;
  $('#drive').setAttribute('aria-pressed',on);
- $('#drive').innerHTML=icon(on?'pause':'car',18)+(on?'停车':'发车');queue()
+ if(current.ride){
+  const done=rideTime>=current.ride.duration;
+  $('#drive').innerHTML=icon(on?'pause':done?'reset':'play',18)+(on?'暂停':done?'再放一次':rideTime?'继续':'放球');
+ }else $('#drive').innerHTML=icon(on?'pause':'car',18)+(on?'停车':'发车');
+ queue()
 }
-$('#drive').onclick=()=>{if(!driving){explode(false);expansion=0;clearFocus()}drive(!driving)};
+$('#drive').onclick=()=>{
+ if(!driving){explode(false);expansion=0;clearFocus();if(current.ride&&rideTime>=current.ride.duration)rideTime=0}
+ drive(!driving)
+};
+$('#railSeek').oninput=e=>{
+ explode(false);expansion=0;clearFocus();rideTime=+e.target.value;drive(false)
+};
+$('#slow').onclick=()=>{slow=!slow;$('#slow').setAttribute('aria-pressed',slow)};
+$('#trace').onclick=()=>{trace=!trace;$('#trace').setAttribute('aria-pressed',trace);clearFocus();queue()};
+$('#rides').onclick=()=>selectModel(order.indexOf(models[65]));
 const canvas=$('#space'),library=$('#library'),motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function shotView(){
  if(playhead==null||!follow||!motionOK||current.flat)return [yaw,pitch,zoom];
@@ -78,7 +96,11 @@ function shotView(){
 }
 function draw(){
  const [dir,tilt,size]=shotView(),move=pan;
- render(canvas,current,dir,tilt,size,move,playhead,step,step?stepFocus:focusShape,expansion,false,(current.run||0)*Math.sin(rideTime))
+ if(current.ride&&!step){
+  const bar=$('#railSeek');bar.value=rideTime;
+  bar.style.setProperty('--progress',(rideTime/current.ride.duration*100)+'%')
+ }
+ render(canvas,current,dir,tilt,size,move,playhead,step,step?stepFocus:focusShape,expansion,false,(current.run||0)*Math.sin(rideTime),rideTime,trace)
 }
 function queue(){if(!request)request=requestAnimationFrame(frame)}
 function frame(now){
@@ -94,7 +116,10 @@ function frame(now){
   clock();
   if(playhead>=current.duration)pause()
  }
- if(driving)rideTime+=dt*(current.id===40?.72:1.25);
+ if(driving&&current.ride){
+  rideTime=Math.min(current.ride.duration,rideTime+dt*(slow?.38:1));
+  if(rideTime>=current.ride.duration)drive(false)
+ }else if(driving)rideTime+=dt*(current.id===40?.72:1.25);
  if(turning)yaw+=dt*.24;
  if(expansion!==target){
   expansion+=(target-expansion)*(1-Math.exp(-9*dt));
@@ -108,7 +133,9 @@ function explode(on){if(on)drive(false,true);target=on?1:0;$('#explode').setAttr
 function clearFocus(){focusShape=-1;$('#unfocus').hidden=true}
 $('#unfocus').onclick=()=>{clearFocus();queue()};
 function resetView(n=0){
- follow=false;orbit(false);drive(false,true);
+ follow=false;orbit(false);
+ if(!n||!current.ride)drive(false,true);
+ if(!n){trace=false;$('#trace').setAttribute('aria-pressed',false)}
  const options=current.flat?[[.28,.28],[0,0],[Math.PI,0],[.95,.22]]:[current.view,[0,0],[0,Math.PI/2],[Math.PI/2,0]];
  [yaw,pitch]=options[n];zoom=1;pan=[0,0];$('#angleMenu').hidden=true;
  if(!n){explode(false);clearFocus()}
@@ -117,11 +144,15 @@ function resetView(n=0){
 function selectModel(n){
  index=(n+order.length)%order.length;current=order[index];endBuild();expansion=0;resetView();
  $('#featureName').textContent=current.name;
- $('#drive').hidden=!current.run;
- $('#learn').hidden=!current.groups&&index!==0;
+ document.body.classList.toggle('railMode',!!current.ride);
+ $('#drive').hidden=!current.run&&!current.ride;
+ $('#railControls').hidden=!current.ride;
+ if(current.ride)$('#railSeek').max=current.ride.duration;
+ $('#rides').hidden=index!==0;
+ $('#learn').hidden=!!current.ride||(!current.groups&&index!==0);
  $('#learn').innerHTML=icon('layers',17)+(current.groups?'看整组安装':'热气球拼装');
  $('#heroGrade').innerHTML=(current.level===5?icon('crown',18):icon('star',16))+levels[current.level]+'级<span></span>'+themes[current.theme];
- $('#stats').innerHTML='<b>'+current.tiles.length+'</b> '+(current.counts[CART]?'件':'片')+'<i></i><b>'+current.steps.length+'</b> 步<i></i><b>'+current.shapeCount+'</b> '+(current.counts[CART]?'种用料':'种片型');
+ $('#stats').innerHTML='<b>'+current.tiles.length+'</b> '+(current.counts[CART]||current.ride?'件':'片')+'<i></i><b>'+current.steps.length+'</b> 步<i></i><b>'+current.shapeCount+'</b> '+(current.counts[CART]||current.ride?'种用料':'种片型');
  $('#serial').innerHTML='<b>'+String(index+1).padStart(2,'0')+'</b> / '+order.length;
  $('#star').innerHTML=icon('heart');like(current.id,$('#star'));
  $$('#angleMenu button').forEach((b,i)=>b.textContent=(current.flat?['立体','正面','背面','斜看']:['立体','正面','俯视','侧面'])[i]);
@@ -164,7 +195,7 @@ $$('dialog').forEach(d=>d.onclick=e=>{
  const r=d.getBoundingClientRect();
  if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
 });
-$('#themes').innerHTML=themes.map((t,i)=>'<button>'+icon(['grid','castle','car','paw','rocket','art'][i],18)+t+'</button>').join('');
+$('#themes').innerHTML=themes.map((t,i)=>'<button>'+icon(['grid','castle','car','paw','rocket','art','track'][i],18)+t+'</button>').join('');
 $('#level').innerHTML=levels.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('');
 $$('#themes button').forEach((b,i)=>b.onclick=()=>{theme=i;gallery()});
 $('#level').onchange=e=>{level=+e.target.value;gallery()};
@@ -187,7 +218,7 @@ const thumbnails=new IntersectionObserver(entries=>{
 });
 function gallery(){
  const phrase=$('#search').value.trim().replace(/大方块|大方片|大正方片/g,'大正方形').replace(/半宽长方片|半宽片|小长方片/g,'小长方形');
- const shown=order.filter(m=>(groupFilter.getAttribute("aria-pressed")!=="true"||m.groups)&&(+$("#shapeChoice").value<0||m.counts[+$("#shapeChoice").value]>0)&&(!favs||likes.has(m.id))&&(!theme||m.theme===theme)&&(!level||m.level===level)&&(!$('#only').checked||m.counts.every((n,i)=>stock[i]==null||stock[i]>=n))&&[m.name,themes[m.theme],...shapes.filter((t,i)=>m.counts[i])].some(t=>t.includes(phrase)));
+ const shown=order.filter(m=>(groupFilter.getAttribute("aria-pressed")!=="true"||m.groups)&&(+$("#shapeChoice").value<0||m.counts[+$("#shapeChoice").value]>0)&&(!favs||likes.has(m.id))&&(!theme||m.theme===theme)&&(!level||m.level===level)&&(!$('#only').checked||m.counts.every((n,i)=>stock[i]==null||stock[i]>=n))&&[m.name,themes[m.theme],m.ride?'滚珠轨道 滚球 滑道 小球 过山车 轨道球 弯道 直道 圆孔片':'',...shapes.filter((t,i)=>m.counts[i])].some(t=>t.includes(phrase)));
  $('#resultCount').textContent=shown.length+' 个模型';
  $('#levelLabel').textContent=levels[level];
  $('#stockFilter').hidden=!knownStock();
@@ -221,7 +252,7 @@ function openFinish(){
 $('#finishName').textContent=finishes[materialStyle];
 $('#finishBtn').onclick=openFinish;
 $('#stockBtn').onclick=()=>{
- $('#stockRows').innerHTML=shapes.map((s,i)=>'<label>'+parts(i)+s+'<input type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="—" value="'+(stock[i]??'')+'">'+(i===CART?'辆':'片')+'</label>').join('');
+ $('#stockRows').innerHTML=shapes.map((s,i)=>'<label>'+parts(i)+s+'<input type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="—" value="'+(stock[i]??'')+'">'+units(i)+'</label>').join('');
  inventorySum();show($('#inventory'))
 };
 $('#clear').onclick=()=>{$$('#stockRows input').forEach(el=>el.value='');inventorySum()};
@@ -235,9 +266,14 @@ $('#listBtn').onclick=()=>{
  $('#partTitle').textContent=m.name+' · '+(cars?m.tiles.length-cars+' 片磁力片 + '+cars+' 辆底盘':m.shapeCount+' 种片型 · 共 '+amount(m));
  $('#sizing').hidden=!cars&&!m.counts[BIG]&&!m.counts[HALF];
  $('#sizing').textContent=['按小方片边长计算',m.counts[BIG]?'大正方形 2×2':'',m.counts[HALF]?'小长方形 1×½':'',cars?'底盘约 2×1':''].filter(Boolean).join('，')+'。';
+ if(m.ride){
+  $('#partTitle').textContent=m.name+' · '+(m.tiles.length-m.ride.sections-1)+' 片磁力片 + '+m.ride.sections+' 段轨道 + 1 个球';
+  $('#sizing').hidden=false;
+  $('#sizing').textContent='按照片估算。短直槽跨 1 格，长直槽跨 2 格，下坡槽跨 2 格降 1 层。请先核对圆孔、卡扣和配套球的尺寸。'
+ }
  $('#materials').innerHTML=m.counts.map((n,i)=>{
   const lack=stock[i]!=null?Math.max(0,n-stock[i]):0;
-  return n?'<button class="mat" aria-pressed="'+(focusShape===i)+'" data-shape="'+i+'">'+parts(i)+'<span>'+shapes[i]+(lack?'<em>还差 '+lack+(i===CART?' 辆':' 片')+'</em>':'')+'</span><strong>× '+n+'</strong></button>':''
+  return n?'<button class="mat" aria-pressed="'+(focusShape===i)+'" data-shape="'+i+'">'+parts(i)+'<span>'+shapes[i]+(lack?'<em>还差 '+lack+' '+units(i)+'</em>':'')+'</span><strong>× '+n+'</strong></button>':''
  }).join('');
  $('#tip p').textContent=m.tip||(m.flat?'平铺在桌面或地垫上，沿相邻的边依次拼合。':'在平整的地面上搭建。先围合底层，封好顶板再叠高，搭斜顶时请大人扶住两侧。');
  $$('.mat').forEach(el=>el.onclick=()=>{
@@ -268,7 +304,7 @@ function stepParts(ch){
  const bar=$('#needed');
  bar.classList.toggle('crowded',types>=3);bar.classList.toggle('many',types>4);
  if(type==='join'){
-  bar.innerHTML='<small class="joining">整组安装</small><b>'+group.name+' · '+group.tiles.length+' 片</b><button id="rejoin">'+icon('reset',14)+'重播安装</button>';
+  bar.innerHTML='<small class="joining">整组安装</small><b>'+group.name+' · '+group.tiles.length+(current.ride?' 件':' 片')+'</b><button id="rejoin">'+icon('reset',14)+'重播安装</button>';
   return
  }
  bar.innerHTML='<small>'+(group?'单独拼 · '+group.name:'本步新增')+'</small>'+totals.map((n,i)=>{
@@ -365,7 +401,8 @@ function openLinkedModel(){
  const n=order.findIndex(m=>String(m.id)===params.get('model'));
  selectModel(n<0?0:n);
  const requested=Number(params.get('step'));
- if(n>=0&&Number.isInteger(requested)&&requested>0&&requested<=current.steps.length)toStep(requested)
+ if(n>=0&&Number.isInteger(requested)&&requested>0&&requested<=current.steps.length)toStep(requested);
+ else if(current.ride&&params.get('roll')==='1'&&motionOK)drive(true)
 }
 openLinkedModel();
 window.addEventListener('hashchange',openLinkedModel);

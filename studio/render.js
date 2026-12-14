@@ -75,6 +75,11 @@ function mold(c,type,w,h,ch,rim){
  function opening(fn){clipOut(fn);bevel(fn)}
  const rect=(x,y,a,b,r=.03)=>()=>c.roundRect(x,y,a,b,r);
  if(type===FRAME||type===SLOT)opening(rect(.138,.132,w-.276,h-.264,.04));
+ if(type===PORT){
+  opening(()=>c.arc(.5,.5,.35,0,TAU));
+  c.beginPath();c.arc(.5,.5,.391,0,TAU);c.strokeStyle='#fff9';c.lineWidth=.009;c.stroke();
+  for(let k of [-1,1])line(c,[.5+k*.356,.454],[.5+k*.356,.546],ch(77),.028)
+ }
  if(type===CROSS)for(let x of [.12,.556])for(let y of [.12,.556])opening(rect(x,y,.324,.324,.026));
  if(type===ARCH){
   opening(()=>{c.moveTo(.144,.055);c.lineTo(.144,.524);c.arc(.5,.524,.356,Math.PI,0,true);c.lineTo(.856,.055);c.closePath()});
@@ -223,12 +228,12 @@ function camera(m,w,h,yaw,pitch,zoom,pan,thumb,explode=0,step,time,work){
   }
   ceiling=clamp(ceiling,top,bottom-.25)
  }
- const roomY=thumb?h*.89:mobile?h*.51:compact?h*(step?.47:.54):step?h*.60:h*.69;
+ const roomY=thumb?h*.89:mobile&&m.ride&&!step?Math.min(h*.51,Math.max(136,h-344)):mobile?h*.51:compact?h*(step?.47:.54):step?h*.60:h*.69;
  const single=m.run&&m.tiles.every(t=>t.car);
- const roomX=thumb?w*.91:mobile?w*.91:single?w*.68:wide?w*.71:w*.77;
+ const roomX=thumb?w*.91:mobile?w*.91:m.ride&&!step?w*.60:single?w*.68:wide?w*.71:w*.77;
  let scale=zoom*Math.min(roomX/Math.max(right-left,m.bounds[1]*.87,.5),roomY/Math.max(bottom-ceiling,(bottom-top)*.73,m.bounds[0]*.8,.8))/(1+explode*.70);
- const cy=thumb?h*.51:mobile?h*(step?.503:.526):step?h*(compact?.419:.447):compact?h*.484:h*.486;
- let ox=w*(single&&!mobile&&!thumb?.555:.5)+pan[0]-(right+left)*scale/2,oy=cy+pan[1]-(bottom+ceiling)*scale/2;
+ const cy=thumb?h*.51:mobile&&m.ride&&!step?Math.max(h*.526,h*.5+30):mobile?h*(step?.503:.526):step?h*(compact?.419:.447):compact?h*.484:h*.486;
+ let ox=w*((single||m.ride&&!step)&&!mobile&&!thumb?.555:.5)+pan[0]-(right+left)*scale/2,oy=cy+pan[1]-(bottom+ceiling)*scale/2;
  if(work?.open){
   const {g,pose,open}=work;
   const frame=m.tiles.filter(t=>t.step<g.join).flatMap(t=>t.v.map(v=>proj(t.step<g.start?v:pose(v))));
@@ -281,7 +286,7 @@ function platform(c,w,h,cam,m,zoom){
  }
  c.restore()
 }
-function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explode=0,thumb=false,travel=0){
+function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explode=0,thumb=false,travel=0,railTime=0,trace=false){
  const env=sizeCanvas(el,thumb);if(!env)return;
  const {w,h,c,d}=env;
  const work=step?assemblyFrame(m,step,time):null;
@@ -302,6 +307,9 @@ function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explod
   c.restore()
  }
  const faces=[],sparks=[];
+ const roller=m.ride&&!step?rollAt(m.ride,railTime):null;
+ const running=roller&&railTime>0&&!explode&&!thumb;
+ let sphere=null;
  const live=time!=null;
  if(live&&time<1.5){
   const amount=clamp(time/1.5);
@@ -320,13 +328,20 @@ function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explod
    if(member)motion={...t,v:pos,center:work.pose(t.center)};
    pos=fly(motion,age/flightTime,m.flat)
   }
+  if(t.shape===BALL&&roller)pos=[roller.p];
   const offs=explode?proj(t.center.map(v=>v*.85*explode)):[0,0,0];
   if(t.car&&travel){
    offs[0]+=cam.a*travel;offs[1]+=cam.b*cam.s*travel;offs[2]+=cam.b*cam.c*travel
   }
   const p=pos.map(v=>{const s=proj(v);return [s[0]+offs[0],s[1]+offs[1],s[2]+offs[2]]});
   const center=p.reduce((sum,v)=>sum.map((x,i)=>x+v[i]/p.length),[0,0,0]);
-  faces.push({t,p,center,flying,age,motion,member})
+  if(isTrack(t)){
+   for(const rings of pipeSlices(p,thumb)){
+    const center=rings[Math.floor(rings.length/2)][5];
+    faces.push({t,p,center,age,member,rings})
+   }
+  }else if(t.shape===BALL)sphere={p:center,age};
+  else faces.push({t,p,center,flying,age,motion,member})
  }
  faces.sort((a,b)=>a.center[2]-b.center[2]);
  c.save();c.translate(ox,oy);c.scale(scale,scale);
@@ -340,12 +355,22 @@ function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explod
    glow(c,center[0],center[1],1.09,.33,'hsla('+colors[t.col]+',100%,60%,.45)')
   }
  }
- for(const {t,p,center,flying,age,motion,member} of faces){
+ for(const {t,p,center,flying,age,motion,member,rings} of faces){
   const o=p[0],u=p[1],v=p.at(-1);
   const area=(u[0]-o[0])*(v[1]-o[1])-(v[0]-o[0])*(u[1]-o[1]);
   const muted=focus!==-1&&(focus!==t.shape||step&&step!==t.step);
   const old=work?.joining?!member&&(!live||work.u<1):step&&!live&&t.step<step;
   c.globalAlpha=muted?.105:old&&focus===-1?.43:1;
+  if(m.ride&&!step&&t.shape<=PORT&&focus<0){
+   if(trace)c.globalAlpha*=t.shape===PORT?.22:.055;
+   else if(t.shape!==PORT)c.globalAlpha*=running?.27:thumb?.75:t.shape===0?.54:.75;
+   else if(running)c.globalAlpha*=.68
+  }
+  if(rings){
+   if(age<flightTime)c.globalAlpha*=Math.min(1,age*6);
+   trough(c,rings,t.col,member&&work.joining);
+   continue
+  }
   const side=t.v.every(v=>Math.abs(v[0]-t.v[0][0])<.0001);
   const light=side?-11:t.v.every(v=>v[1]===t.v[0][1])?6:0;
   if(flying){
@@ -407,6 +432,19 @@ function render(el,m,yaw,pitch,zoom=1,pan=[0,0],time=null,step=0,focus=-1,explod
   glow(c,p[0][0],p[0][1],.45,.38,'#78eaff',1-q);
   glow(c,p[0][0],p[0][1],1.35,.045,'white',1-q);
   glow(c,p[0][0],p[0][1],.045,.62,'white',1-q)
+ }
+ if(sphere){
+  c.globalCompositeOperation='source-over';
+  c.globalAlpha=focus!==-1&&focus!==BALL?.13:Math.min(1,sphere.age*6);
+  if(running&&focus<0&&railTime<m.ride.duration){
+   let prior=sphere.p;
+   for(let i=1;i<=13;i++){
+    const behind=proj(rollAt(m.ride,railTime-i*.019).p);
+    line(c,behind,prior,'rgba(255,239,111,'+(.76-i*.055)+')',.095*(1-i/15));
+    prior=behind
+   }
+  }
+  marble(c,sphere.p,(roller?.dist||0)/ballRadius,!!running)
  }
  c.restore()
  if(live&&time>m.duration-1.2){

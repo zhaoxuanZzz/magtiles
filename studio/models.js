@@ -1,9 +1,10 @@
 // Coordinates are in small square edge lengths. +Y is up, +Z faces the viewer.
-const shapes=['正方形','等边三角形','直角等腰三角形','长三角形','镂空方框','拱门片','四格窗','H 形片','小长方形','长方窗框','扇形片','U 形栏片','大正方形','小车底盘'],
-themes=['全部主题','建筑城堡','交通工具','动物世界','太空探索','创意拼图'],
+const shapes=['正方形','等边三角形','直角等腰三角形','长三角形','镂空方框','拱门片','四格窗','H 形片','小长方形','长方窗框','扇形片','U 形栏片','大正方形','小车底盘','圆孔连接片','短直槽','长直槽','下坡槽','90° 弯槽','180° 回转槽','轨道球'],
+themes=['全部主题','建筑城堡','交通工具','动物世界','太空探索','创意拼图','滚珠轨道'],
 levels=['全部难度','基础','进阶','挑战','大师'],
 models=[], sqrt=Math.sqrt,H=sqrt(.75),L=.5/Math.tan(Math.PI/12), tip=sqrt(L*L-.25);
 const [B,G,Y,R,P,O,A,M]=[0,1,2,3,4,5,6,7];
+const [PORT,SHORT,LONG,DROP,ELBOW,UTURN,BALL]=[14,15,16,17,18,19,20];
 const BIG=12,CART=13,deckHeight=.56,hitchGap=.4;
 const [FRAME,ARCH,CROSS,LINK,HALF,SLOT,SECTOR,RAIL]=[4,5,6,7,8,9,10,11];
 // Only full-height, upright, exposed panels. The side partitions and slabs
@@ -65,7 +66,7 @@ function model(name,theme,level,tint,view,make){
  function add(shape,col,...v){
   const key=v.map(p=>p.map(x=>Math.round(x*1000)).join(',')).sort().join(';');
   if(keys.has(key))return;
-  keys.add(key);tiles.push({shape,col,v,step:steps.length,car});
+  keys.add(key);const tile={shape,col,v,step:steps.length,car};tiles.push(tile);return tile
  }
  function base(x,y,z,c){add(0,c,[x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1])}
  function face(x,y,z,c){add(glazing.get([name,x,y,z].join("/"))||0,c,[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z])}
